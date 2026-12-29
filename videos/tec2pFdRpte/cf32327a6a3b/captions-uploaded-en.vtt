@@ -1,0 +1,838 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.750
+Okay. Here's a picture you've
+probably seen a hundred times.
+
+2
+00:00:04.900 --> 00:00:08.100
+One transformer block,
+from twenty seventeen.
+
+3
+00:00:08.100 --> 00:00:12.180
+I've cut it into six parts.
+Now let's walk it forward,
+
+4
+00:00:12.180 --> 00:00:15.780
+one model at a time, and every
+time somebody swaps out a part,
+
+5
+00:00:15.780 --> 00:00:19.540
+we'll color it in. And by the
+time we get to DeepSeek V4,
+
+6
+00:00:19.540 --> 00:00:21.550
+in April of twenty twenty-six...
+
+7
+00:00:21.620 --> 00:00:24.030
+that's all of them. Six out of six.
+
+8
+00:00:24.554 --> 00:00:26.634
+So that's where this course starts.
+
+9
+00:00:26.634 --> 00:00:30.084
+How language models really
+work in twenty twenty-six.
+
+10
+00:00:30.314 --> 00:00:34.634
+After that, world models. And after
+that we'll take it all to robots,
+
+11
+00:00:34.634 --> 00:00:37.594
+and to weather. But first, this one block.
+
+12
+00:00:37.594 --> 00:00:39.524
+Because here's what I love about it:
+
+13
+00:00:39.594 --> 00:00:42.004
+almost none of these changes were fashion.
+
+14
+00:00:42.314 --> 00:00:45.444
+Nearly every one is somebody
+fixing a thing that broke.
+
+15
+00:00:46.481 --> 00:00:50.572
+So, lecture one. The transformer
+block, as of twenty twenty-six.
+
+16
+00:00:52.031 --> 00:00:54.831
+Alright, so what was
+wrong with the old block?
+
+17
+00:00:54.831 --> 00:00:59.241
+Well... nothing! At the size it
+was built for, it was great.
+
+18
+00:00:59.391 --> 00:01:02.991
+It was six layers deep, and
+it translated sentences.
+
+19
+00:01:02.991 --> 00:01:04.761
+And then three things grew.
+
+20
+00:01:05.261 --> 00:01:10.301
+First, depth. Six layers turned
+into sixty-one, in DeepSeek V4.
+
+21
+00:01:10.301 --> 00:01:14.551
+Ninety-three, in Kimi K3. Second, context.
+
+22
+00:01:14.621 --> 00:01:17.021
+GPT-2 could read about a thousand tokens.
+
+23
+00:01:17.021 --> 00:01:20.061
+Today? A million. And third, parameters.
+
+24
+00:01:20.061 --> 00:01:22.231
+All the way up to two
+point eight trillion.
+
+25
+00:01:22.782 --> 00:01:27.192
+Now, here's the useful part. Each kind
+of growth breaks something different.
+
+26
+00:01:27.262 --> 00:01:31.262
+Depth breaks the norm, and
+later on, the residual stream.
+
+27
+00:01:31.262 --> 00:01:33.342
+Length breaks position, and attention.
+
+28
+00:01:33.342 --> 00:01:35.512
+And size breaks the feed-forward layer.
+
+29
+00:01:35.582 --> 00:01:37.902
+So let's do what you'd
+do with any machine.
+
+30
+00:01:37.902 --> 00:01:41.912
+We'll push on it, one direction
+at a time, and see what snaps.
+
+31
+00:01:43.382 --> 00:01:46.742
+Let's start with depth. See
+this line running up the left?
+
+32
+00:01:46.742 --> 00:01:50.822
+That's the residual stream. Every
+sublayer hangs off the side of it.
+
+33
+00:01:50.822 --> 00:01:54.342
+And in twenty seventeen, the norm
+gets applied after the addition.
+
+34
+00:01:54.342 --> 00:01:57.072
+Which means it's sitting
+right on the stream itself.
+
+35
+00:01:57.586 --> 00:02:00.316
+So what? Well, pretend you're a gradient.
+
+36
+00:02:00.386 --> 00:02:03.666
+You start up at the loss, and
+you've got to get all the way down.
+
+37
+00:02:03.666 --> 00:02:07.426
+And every single layer makes you
+squeeze through two LayerNorms.
+
+38
+00:02:07.426 --> 00:02:09.836
+Six layers, that's twelve norms.
+
+39
+00:02:09.906 --> 00:02:12.946
+Fine. Sixty-one layers? A
+hundred and twenty-two.
+
+40
+00:02:12.946 --> 00:02:16.316
+You can train a stack like
+that, but you have to baby it,
+
+41
+00:02:16.386 --> 00:02:18.476
+with a careful learning-rate warmup.
+
+42
+00:02:18.960 --> 00:02:21.930
+And the fix is almost
+embarrassingly simple.
+
+43
+00:02:22.080 --> 00:02:26.720
+You take the norm, and you slide it off the
+stream, onto the input of each sublayer.
+
+44
+00:02:26.720 --> 00:02:30.480
+That's it. That's pre-norm.
+And now look at the path.
+
+45
+00:02:30.480 --> 00:02:33.610
+It's clear, all the way from
+the loss down to every layer.
+
+46
+00:02:33.680 --> 00:02:37.770
+That's what lets people train stacks
+of sixty, even a hundred layers.
+
+47
+00:02:38.270 --> 00:02:41.320
+Oh, and the norm itself got simpler, too.
+
+48
+00:02:41.550 --> 00:02:46.680
+RMSNorm throws out the mean, throws
+out the bias, and just rescales.
+
+49
+00:02:48.213 --> 00:02:52.863
+Okay, next: length. How does the
+old block know where a token is?
+
+50
+00:02:53.013 --> 00:02:56.623
+It adds a position vector. Once, at
+the bottom, and that's all you get.
+
+51
+00:02:56.693 --> 00:03:00.853
+GPT-2 learned a table of these, one
+thousand and twenty-four of them.
+
+52
+00:03:00.853 --> 00:03:04.223
+So what happens at token one
+thousand and twenty-five?
+
+53
+00:03:04.373 --> 00:03:06.773
+There's nothing there. The table just...
+
+54
+00:03:06.773 --> 00:03:07.663
+ends.
+
+55
+00:03:08.266 --> 00:03:12.266
+Rotary embedding, or RoPE,
+does something much prettier.
+
+56
+00:03:12.266 --> 00:03:16.586
+It takes position and puts it inside
+attention, by turning the query and the
+
+57
+00:03:16.586 --> 00:03:22.106
+key. Pairs of dimensions, each one
+rotated by an angle that depends on where
+
+58
+00:03:22.106 --> 00:03:26.596
+the token sits. Now watch what happens
+when I slide the two tokens along.
+
+59
+00:03:26.986 --> 00:03:29.386
+Both arrows turn. But
+the angle between them?
+
+60
+00:03:29.386 --> 00:03:33.556
+It doesn't move. So the score only
+cares how far apart they are.
+
+61
+00:03:33.786 --> 00:03:35.476
+That's exactly what we wanted.
+
+62
+00:03:36.035 --> 00:03:39.235
+There's still a catch, though.
+Go past the training length,
+
+63
+00:03:39.235 --> 00:03:42.285
+and you hit angles the
+model has never seen.
+
+64
+00:03:42.435 --> 00:03:45.725
+And that's one reason the
+trend is to rotate less.
+
+65
+00:03:46.115 --> 00:03:51.005
+DeepSeek V4 rotates sixty-four of its
+five hundred and twelve key dimensions,
+
+66
+00:03:51.075 --> 00:03:53.645
+and saves the rest for
+pure content matching.
+
+67
+00:03:53.715 --> 00:03:56.925
+And Kimi K3 rotates... none. Zero.
+
+68
+00:03:57.235 --> 00:04:00.605
+It can get away with that because
+most of its layers are recurrent,
+
+69
+00:04:00.675 --> 00:04:04.125
+and a recurrent layer already
+knows what order things came in.
+
+70
+00:04:05.192 --> 00:04:08.392
+But where length really
+hurts is attention.
+
+71
+00:04:08.392 --> 00:04:13.032
+While you're decoding, every layer has to
+hang on to a key and a value for every
+
+72
+00:04:13.032 --> 00:04:17.832
+token you've ever seen. That's the KV
+cache, and it's what limits your context,
+
+73
+00:04:17.832 --> 00:04:19.202
+and your batch size.
+
+74
+00:04:19.702 --> 00:04:22.182
+How bad is it? Let's just count.
+
+75
+00:04:22.182 --> 00:04:25.792
+Take DeepSeek V3, with its
+hundred and twenty-eight heads.
+
+76
+00:04:25.862 --> 00:04:28.982
+If it used attention from twenty
+seventeen, then one token,
+
+77
+00:04:28.982 --> 00:04:33.382
+in one layer, costs you thirty-two thousand,
+seven hundred and sixty-eight numbers.
+
+78
+00:04:33.382 --> 00:04:36.102
+For one token! And there they are.
+
+79
+00:04:36.102 --> 00:04:37.232
+That's all of them.
+
+80
+00:04:37.762 --> 00:04:40.962
+So, what can we do? Idea number one:
+
+81
+00:04:40.962 --> 00:04:45.692
+share. Let several query heads
+use the same key and value head.
+
+82
+00:04:45.762 --> 00:04:48.002
+That's grouped-query attention.
+
+83
+00:04:48.002 --> 00:04:53.442
+The eight-billion Llama 3 shares each one
+four ways, so its cache is four times
+
+84
+00:04:53.442 --> 00:04:57.042
+smaller. And the price is a
+little quality, because, well,
+
+85
+00:04:57.042 --> 00:04:58.332
+those heads are gone.
+
+86
+00:04:58.889 --> 00:05:01.859
+Idea number two: don't
+throw the heads away.
+
+87
+00:05:01.929 --> 00:05:05.379
+Compress them. That's
+multi-head latent attention.
+
+88
+00:05:05.529 --> 00:05:09.049
+You store one latent, five
+hundred and twelve numbers,
+
+89
+00:05:09.049 --> 00:05:13.219
+plus a small rotary key, and you
+rebuild every head from that.
+
+90
+00:05:13.529 --> 00:05:15.699
+Five hundred and seventy-six numbers.
+
+91
+00:05:15.769 --> 00:05:17.689
+Same hundred and twenty-eight heads...
+
+92
+00:05:17.689 --> 00:05:19.939
+for about one fifty-seventh of the memory.
+
+93
+00:05:20.169 --> 00:05:21.779
+That's a very good trade.
+
+94
+00:05:22.897 --> 00:05:26.107
+But notice, we haven't
+actually fixed the problem.
+
+95
+00:05:26.257 --> 00:05:29.787
+We made each token cheaper.
+The cache still grows.
+
+96
+00:05:29.937 --> 00:05:32.497
+So the next idea is a bit more radical:
+
+97
+00:05:32.497 --> 00:05:35.307
+stop using full attention
+in most of your layers.
+
+98
+00:05:35.807 --> 00:05:40.447
+So here are some real models. Every row
+is a model, every column is a layer,
+
+99
+00:05:40.447 --> 00:05:43.897
+in its real order. Dark
+blue is full attention.
+
+100
+00:05:44.047 --> 00:05:47.177
+And up through DeepSeek
+V3, it's blue everywhere.
+
+101
+00:05:47.327 --> 00:05:51.977
+Then GPT-OSS comes along, and swaps
+every other layer for a sliding window.
+
+102
+00:05:52.047 --> 00:05:55.897
+Gemma 4 goes further: five
+windows for every global layer.
+
+103
+00:05:56.483 --> 00:06:01.773
+And then, the green ones. These
+have no growing cache at all.
+
+104
+00:06:01.843 --> 00:06:06.483
+They fold each new token into a state,
+and the state never gets any bigger.
+
+105
+00:06:06.483 --> 00:06:08.573
+So they cost the same at any length.
+
+106
+00:06:08.803 --> 00:06:12.893
+Kimi K3 runs about three of those
+for every one attention layer.
+
+107
+00:06:12.963 --> 00:06:16.163
+And Nemotron 3 Ultra? It keeps
+twelve attention layers,
+
+108
+00:06:16.163 --> 00:06:18.813
+in a stack of a hundred
+and eight sublayers.
+
+109
+00:06:18.883 --> 00:06:21.213
+And forty-eight of those are experts.
+
+110
+00:06:21.747 --> 00:06:24.557
+So you might ask, why keep any?
+
+111
+00:06:24.627 --> 00:06:28.477
+Because attention can still do one
+thing the others can't promise.
+
+112
+00:06:28.627 --> 00:06:32.877
+It can go back and look up an
+exact token, however old it is.
+
+113
+00:06:33.027 --> 00:06:36.157
+And I should be honest with
+you, this one isn't settled.
+
+114
+00:06:36.627 --> 00:06:40.637
+MiniMax reportedly went back to
+full attention for its M2 model,
+
+115
+00:06:40.787 --> 00:06:44.317
+partly because the hybrid was
+weak at multi-hop reasoning.
+
+116
+00:06:45.416 --> 00:06:48.546
+Now, DeepSeek V4 took a different road.
+
+117
+00:06:49.016 --> 00:06:51.666
+Think about how you remember
+a long conversation.
+
+118
+00:06:51.816 --> 00:06:54.786
+The last few minutes, you've
+got nearly word for word.
+
+119
+00:06:55.016 --> 00:06:57.666
+Everything before that
+is more of a summary.
+
+120
+00:06:57.816 --> 00:07:02.296
+V4 does the same thing. The last
+hundred and twenty-eight tokens,
+
+121
+00:07:02.296 --> 00:07:05.666
+it reads exactly. Everything
+older gets pooled.
+
+122
+00:07:06.207 --> 00:07:11.327
+And it does it two ways. In one kind
+of layer, every four tokens become one
+
+123
+00:07:11.327 --> 00:07:15.737
+entry, and attention reads only the
+top one thousand and twenty-four.
+
+124
+00:07:16.207 --> 00:07:21.097
+In the other kind, a hundred and twenty-eight
+tokens get squashed into one entry,
+
+125
+00:07:21.167 --> 00:07:24.447
+but it reads all of them. And
+the two kinds take turns,
+
+126
+00:07:24.447 --> 00:07:29.567
+all the way up the stack. So at a million
+tokens, V4 Pro needs a tenth of the
+
+127
+00:07:29.567 --> 00:07:32.057
+cache that V3.2 did. A tenth!
+
+128
+00:07:33.613 --> 00:07:38.743
+Okay, last one. Size. Here's the trouble
+with a dense feed-forward layer:
+
+129
+00:07:38.893 --> 00:07:41.383
+every parameter runs, for every token.
+
+130
+00:07:41.533 --> 00:07:45.543
+So if you want to store more,
+you pay more, every single time.
+
+131
+00:07:46.043 --> 00:07:48.133
+Mixture of experts breaks that link.
+
+132
+00:07:48.203 --> 00:07:52.363
+Chop the layer up into lots of little
+experts, and let a router pick just a
+
+133
+00:07:52.363 --> 00:07:57.013
+few of them for each token. So
+this is one layer of DeepSeek V3.
+
+134
+00:07:57.243 --> 00:07:59.173
+Two hundred and fifty-six experts.
+
+135
+00:07:59.243 --> 00:08:03.333
+Eight per token, plus one
+shared expert that always runs.
+
+136
+00:08:03.563 --> 00:08:06.453
+Next token comes in, and
+it gets a different eight.
+
+137
+00:08:07.008 --> 00:08:08.688
+So think about what that means.
+
+138
+00:08:08.688 --> 00:08:13.018
+The model stores six hundred and
+seventy-one billion parameters.
+
+139
+00:08:13.088 --> 00:08:16.138
+And for any one token, it
+runs thirty-seven billion.
+
+140
+00:08:16.208 --> 00:08:19.888
+Five and a half percent! In
+DeepSeek V4, it's three point one.
+
+141
+00:08:19.888 --> 00:08:24.048
+Nemotron runs ten. But for most of these
+models, more than ninety-five percent
+
+142
+00:08:24.048 --> 00:08:26.858
+of the weights are just sitting
+there, on any given token.
+
+143
+00:08:28.361 --> 00:08:30.521
+Now, there's one part we haven't touched.
+
+144
+00:08:30.521 --> 00:08:34.841
+Did you spot it? Right up until twenty
+twenty-six, every model in our lineup
+
+145
+00:08:34.841 --> 00:08:39.891
+had the same residual stream. One
+vector, and every layer has to share it.
+
+146
+00:08:39.961 --> 00:08:41.411
+And that's a bottleneck.
+
+147
+00:08:41.911 --> 00:08:46.711
+So, fine, make it four streams, and mix
+them with a little matrix at every layer.
+
+148
+00:08:46.711 --> 00:08:49.911
+Sounds harmless. But matrices
+multiply through depth,
+
+149
+00:08:49.911 --> 00:08:51.511
+and that should make you nervous.
+
+150
+00:08:51.511 --> 00:08:55.271
+Here are fourteen random
+stacks, from a toy simulation.
+
+151
+00:08:55.271 --> 00:08:58.881
+By layer sixty-one, some of
+these signals have blown up.
+
+152
+00:08:58.951 --> 00:09:01.281
+And others have just about vanished.
+
+153
+00:09:01.755 --> 00:09:05.685
+So here's what DeepSeek V4 does,
+and I think this is lovely.
+
+154
+00:09:05.755 --> 00:09:10.405
+It forces every row, and every
+column, of that matrix to sum to one.
+
+155
+00:09:10.475 --> 00:09:14.795
+And if you multiply two matrices like
+that together, the product has the same
+
+156
+00:09:14.795 --> 00:09:18.245
+property. So you can keep
+going, as deep as you like.
+
+157
+00:09:18.395 --> 00:09:21.595
+Same random matrices, plus that one rule.
+
+158
+00:09:21.595 --> 00:09:24.405
+And the signal just sits
+at one, all the way up.
+
+159
+00:09:25.500 --> 00:09:28.550
+Kimi K3 came at it from a
+completely different angle.
+
+160
+00:09:28.860 --> 00:09:32.220
+Every twelve layers, it puts away
+what the stream has added up,
+
+161
+00:09:32.220 --> 00:09:37.580
+and starts a fresh sum. And then each
+sublayer looks back over those saved sums,
+
+162
+00:09:37.580 --> 00:09:42.470
+and takes a weighted mix, with a softmax
+deciding how much of each one to read.
+
+163
+00:09:42.620 --> 00:09:44.940
+And if that sounds familiar... it should!
+
+164
+00:09:44.940 --> 00:09:48.310
+It's attention again. Only
+this time it runs over depth,
+
+165
+00:09:48.380 --> 00:09:49.750
+instead of over tokens.
+
+166
+00:09:51.242 --> 00:09:53.402
+So let's put the two blocks side by side.
+
+167
+00:09:53.402 --> 00:09:55.972
+And honestly? The skeleton is the same.
+
+168
+00:09:56.202 --> 00:09:59.722
+Mix across tokens, mix within
+each token, add it to the stream.
+
+169
+00:09:59.722 --> 00:10:02.612
+Depth moved the norm, and
+then it rebuilt the stream.
+
+170
+00:10:02.682 --> 00:10:05.082
+Length changed position, and attention.
+
+171
+00:10:05.082 --> 00:10:08.212
+And size turned the feed-forward
+layer into experts.
+
+172
+00:10:08.712 --> 00:10:11.832
+So when the next model comes out,
+and there's always a next one,
+
+173
+00:10:11.832 --> 00:10:14.792
+don't memorize the diagram.
+Ask it three questions.
+
+174
+00:10:14.792 --> 00:10:17.282
+How does the signal stay
+clean across depth?
+
+175
+00:10:17.432 --> 00:10:19.922
+What does each layer have
+to store, per token?
+
+176
+00:10:19.992 --> 00:10:22.082
+And how much of the model actually runs?
+
+177
+00:10:23.145 --> 00:10:26.185
+Next time, we climb down
+the KV cache ladder.
+
+178
+00:10:26.185 --> 00:10:26.985
+See you there.

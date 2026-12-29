@@ -1,0 +1,849 @@
+WEBVTT
+
+1
+00:00:00.660 --> 00:00:04.750
+Okay. This is what a language model
+has to hold on to while it reads.
+
+2
+00:00:05.140 --> 00:00:07.780
+Every one of these little
+squares is a gigabyte.
+
+3
+00:00:07.780 --> 00:00:11.310
+And every block of
+eighty is one large GPU.
+
+4
+00:00:11.810 --> 00:00:16.060
+So how big does this get? Take a
+model the size of DeepSeek V3,
+
+5
+00:00:16.130 --> 00:00:19.410
+and give it the attention from
+the original transformer paper.
+
+6
+00:00:19.410 --> 00:00:23.730
+Now let it read. At a million tokens,
+one conversation takes four point two
+
+7
+00:00:23.730 --> 00:00:27.810
+terabytes. One conversation!
+That's more than fifty GPUs,
+
+8
+00:00:27.810 --> 00:00:29.180
+just to hold the notes.
+
+9
+00:00:29.696 --> 00:00:33.296
+But here's the strange part. A
+million tokens is standard now,
+
+10
+00:00:33.296 --> 00:00:37.136
+for open flagship models. And
+one design they use needs,
+
+11
+00:00:37.136 --> 00:00:39.856
+by our estimate, about
+nine of these squares.
+
+12
+00:00:39.856 --> 00:00:43.546
+Nine! So... where did
+all the rest of it go?
+
+13
+00:00:44.570 --> 00:00:48.340
+So, lecture two. The KV cache ladder.
+
+14
+00:00:49.814 --> 00:00:51.664
+Let's start with what's actually in there.
+
+15
+00:00:51.734 --> 00:00:55.094
+Say you're a decoder, and you're
+about to write the next token.
+
+16
+00:00:55.094 --> 00:00:59.824
+You take a query, and you compare it
+with a key for every single past token.
+
+17
+00:01:00.134 --> 00:01:02.854
+Then you mix together
+the values that match.
+
+18
+00:01:02.854 --> 00:01:05.904
+And here's the useful thing
+about those keys and values.
+
+19
+00:01:06.054 --> 00:01:08.694
+Once they're computed, they never change.
+
+20
+00:01:08.694 --> 00:01:10.294
+So you don't work them out again.
+
+21
+00:01:10.294 --> 00:01:11.104
+You keep them.
+
+22
+00:01:11.651 --> 00:01:15.901
+How much is that? Let's build
+it up, one piece at a time.
+
+23
+00:01:16.051 --> 00:01:21.091
+Take one token, in one layer. There
+are a hundred and twenty-eight heads,
+
+24
+00:01:21.091 --> 00:01:23.731
+and each one stores a key and a value.
+
+25
+00:01:23.731 --> 00:01:28.131
+Call all of that one entry. Now,
+you need an entry in every layer,
+
+26
+00:01:28.131 --> 00:01:29.891
+and there are sixty-one of those.
+
+27
+00:01:29.891 --> 00:01:33.981
+And you need that whole stack again,
+for every token in the context.
+
+28
+00:01:34.533 --> 00:01:38.533
+So the cache is a box!
+And it's got three sides.
+
+29
+00:01:38.533 --> 00:01:41.573
+Numbers per entry. Layers. And tokens.
+
+30
+00:01:41.573 --> 00:01:46.383
+Nearly every idea in this lecture is
+somebody shortening one of those sides.
+
+31
+00:01:46.533 --> 00:01:49.743
+So each time, ask yourself
+which side just got shorter.
+
+32
+00:01:49.893 --> 00:01:52.133
+Because that tells you
+what the idea can fix...
+
+33
+00:01:52.133 --> 00:01:53.263
+and what it can't.
+
+34
+00:01:54.785 --> 00:01:58.235
+Alright, side one. The entry.
+Can we make it thinner?
+
+35
+00:01:58.625 --> 00:02:01.185
+Each tile here is a hundred
+and twenty-eight numbers.
+
+36
+00:02:01.185 --> 00:02:03.665
+That's one head's key,
+or one head's value.
+
+37
+00:02:03.665 --> 00:02:07.755
+And full multi-head attention keeps two
+hundred and fifty-six of these tiles.
+
+38
+00:02:07.905 --> 00:02:10.715
+For every token! In every layer!
+
+39
+00:02:11.263 --> 00:02:13.833
+So, does every head really need its own?
+
+40
+00:02:13.983 --> 00:02:17.183
+Grouped-query attention
+says no, let's share.
+
+41
+00:02:17.183 --> 00:02:21.743
+Put sixteen query heads in a group, and
+give the whole group one key and one
+
+42
+00:02:21.743 --> 00:02:24.463
+value. Now, notice what you haven't lost.
+
+43
+00:02:24.463 --> 00:02:28.143
+All the queries are still there, and
+they're still asking different questions.
+
+44
+00:02:28.143 --> 00:02:31.193
+They just look for their answers
+in the same eight places.
+
+45
+00:02:31.343 --> 00:02:35.503
+Eight is what Llama 3 70B
+uses, so we'll borrow it.
+
+46
+00:02:35.503 --> 00:02:38.713
+And on our model, it makes the
+cache sixteen times smaller.
+
+47
+00:02:39.344 --> 00:02:42.474
+Well, if sharing works that
+well, why stop at eight?
+
+48
+00:02:42.544 --> 00:02:45.584
+Go all the way. One key and
+one value, for everybody.
+
+49
+00:02:45.584 --> 00:02:48.624
+That's multi-query attention.
+Thirty-three gigabytes!
+
+50
+00:02:48.624 --> 00:02:53.344
+But there's a price. The grouped-query
+paper reports that going this far can
+
+51
+00:02:53.344 --> 00:02:57.194
+cost you quality, while a few
+groups stay close to the original.
+
+52
+00:02:58.318 --> 00:03:01.688
+DeepSeek found another way to
+share, and it's a clever one.
+
+53
+00:03:01.838 --> 00:03:04.328
+It's called multi-head latent attention.
+
+54
+00:03:04.478 --> 00:03:08.878
+You take everything a token has to say,
+and you compress it into one vector.
+
+55
+00:03:08.878 --> 00:03:10.648
+Five hundred and twelve numbers.
+
+56
+00:03:10.798 --> 00:03:14.078
+That's the note you cache,
+and it's just four tiles.
+
+57
+00:03:14.078 --> 00:03:17.768
+So how do a hundred and twenty-eight
+heads live off one little note?
+
+58
+00:03:17.918 --> 00:03:22.158
+Each head has its own matrices, and
+they turn that shared note into its own
+
+59
+00:03:22.158 --> 00:03:23.768
+key, and its own value.
+
+60
+00:03:24.382 --> 00:03:29.352
+But hang on. If every head has to
+rebuild its keys, for every past token,
+
+61
+00:03:29.502 --> 00:03:31.992
+haven't we just swapped memory for work?
+
+62
+00:03:32.142 --> 00:03:35.992
+Well, this is the part I love.
+You don't have to rebuild them.
+
+63
+00:03:36.142 --> 00:03:40.942
+A query times a projected note is the
+same thing as a projected query times
+
+64
+00:03:40.942 --> 00:03:44.072
+the note. All you've done
+is move the brackets!
+
+65
+00:03:44.222 --> 00:03:46.782
+So the matrix slides
+over to the query side.
+
+66
+00:03:46.782 --> 00:03:50.392
+You apply it once, and then attention
+runs directly on what's stored.
+
+67
+00:03:51.516 --> 00:03:54.716
+There's one catch, though.
+Remember RoPE, from last time?
+
+68
+00:03:54.716 --> 00:03:59.286
+It marks position by turning each key,
+and it does that after the projection.
+
+69
+00:03:59.356 --> 00:04:01.926
+So now there's a rotation
+wedged in the middle.
+
+70
+00:04:01.996 --> 00:04:04.806
+And it's a different one
+for every past token.
+
+71
+00:04:04.876 --> 00:04:08.326
+So the matrix tries to slide
+across, and it can't get through.
+
+72
+00:04:08.826 --> 00:04:11.306
+What do you do? You carry
+position separately.
+
+73
+00:04:11.306 --> 00:04:15.466
+One small extra key, with sixty-four
+numbers in it, and all the heads share
+
+74
+00:04:15.466 --> 00:04:20.186
+it. That's half a tile. So the whole
+entry is now four and a half tiles.
+
+75
+00:04:20.186 --> 00:04:22.276
+And we started with two
+hundred and fifty-six!
+
+76
+00:04:22.890 --> 00:04:26.170
+So, a million tokens.
+Seventy-four gigabytes.
+
+77
+00:04:26.170 --> 00:04:30.820
+It fits on one GPU! With almost
+no room left for the model.
+
+78
+00:04:32.318 --> 00:04:36.888
+So are we done? No, because
+fitting is only half the problem.
+
+79
+00:04:36.958 --> 00:04:41.518
+Think about what the GPU has
+to do to produce one token.
+
+80
+00:04:41.518 --> 00:04:44.718
+It reads the active weights.
+Then it reads the whole cache.
+
+81
+00:04:44.718 --> 00:04:47.678
+Then the next token comes along,
+and it does the whole thing again.
+
+82
+00:04:47.678 --> 00:04:50.328
+And memory bandwidth sets
+how long that takes.
+
+83
+00:04:50.938 --> 00:04:56.458
+Let's put some numbers on it. DeepSeek V3
+activates thirty-seven billion parameters
+
+84
+00:04:56.458 --> 00:05:00.298
+per token. At one byte each,
+that's thirty-seven gigabytes,
+
+85
+00:05:00.298 --> 00:05:04.778
+and it never changes. But the cache
+climbs, with every token you add.
+
+86
+00:05:04.778 --> 00:05:08.068
+And just past half a million
+tokens, the two lines meet.
+
+87
+00:05:08.458 --> 00:05:12.308
+From there on, rereading the conversation
+costs more than running the model.
+
+88
+00:05:12.808 --> 00:05:14.898
+Okay, so can't we just batch it?
+
+89
+00:05:15.048 --> 00:05:18.418
+Put a lot of people on the
+same GPU, and split the bill?
+
+90
+00:05:18.728 --> 00:05:20.168
+Well, the weights you can split.
+
+91
+00:05:20.168 --> 00:05:22.488
+One read can serve a lot of people.
+
+92
+00:05:22.488 --> 00:05:26.738
+But each person brings their own
+cache, and you pay to read every one.
+
+93
+00:05:27.238 --> 00:05:29.008
+And look at the shape of that line.
+
+94
+00:05:29.158 --> 00:05:32.368
+If you make the entry thinner,
+the line gets less steep.
+
+95
+00:05:32.598 --> 00:05:37.398
+But does it stop climbing? No. For that,
+you have to go after a different side
+
+96
+00:05:37.398 --> 00:05:40.208
+of the box. You have to
+go after the tokens.
+
+97
+00:05:41.720 --> 00:05:43.570
+So here's the front of the box.
+
+98
+00:05:43.640 --> 00:05:48.690
+Sixty-one layers down, a million tokens
+across, and all of it is stored.
+
+99
+00:05:49.000 --> 00:05:51.880
+Now, does every layer really
+need the whole conversation?
+
+100
+00:05:51.880 --> 00:05:56.920
+Let's say it doesn't. Let five layers out
+of every six keep only the last thousand
+
+101
+00:05:56.920 --> 00:06:00.600
+or so tokens. That's
+the pattern in Gemma 3.
+
+102
+00:06:00.600 --> 00:06:03.090
+And you might be wondering
+where those layers went.
+
+103
+00:06:03.240 --> 00:06:07.000
+They're right here. At this scale,
+what they keep is a sliver,
+
+104
+00:06:07.000 --> 00:06:12.050
+on the right-hand edge. And on our model,
+the total drops to twelve gigabytes.
+
+105
+00:06:12.606 --> 00:06:17.886
+So what did we give up? Well, anything
+older than the window now has to come
+
+106
+00:06:17.886 --> 00:06:21.256
+through ten global layers. Just ten.
+
+107
+00:06:21.756 --> 00:06:24.396
+Oh, and you can shorten
+the layer side, too.
+
+108
+00:06:24.396 --> 00:06:26.806
+Let two layers read the same cache.
+
+109
+00:06:26.956 --> 00:06:32.326
+The small Gemma 4 models reportedly do
+this, and roughly halve what they store.
+
+110
+00:06:33.437 --> 00:06:38.007
+Now, DeepSeek's sparse attention
+makes a completely different bet.
+
+111
+00:06:38.397 --> 00:06:41.287
+Keep everything, and
+read very little of it.
+
+112
+00:06:41.517 --> 00:06:44.797
+It's how you use a library.
+You don't read every book.
+
+113
+00:06:44.797 --> 00:06:47.607
+You go down the catalogue, and
+you pull the few you need.
+
+114
+00:06:47.677 --> 00:06:51.527
+So every token gets one
+extra tile, an index key.
+
+115
+00:06:51.757 --> 00:06:53.447
+That's its card in the catalogue.
+
+116
+00:06:53.677 --> 00:06:57.437
+At each step, a lightweight
+indexer scores the entire past,
+
+117
+00:06:57.437 --> 00:07:01.207
+and attention reads only the top two
+thousand and forty-eight entries.
+
+118
+00:07:01.810 --> 00:07:03.740
+And what does that do to storage?
+
+119
+00:07:03.810 --> 00:07:07.090
+It makes it bigger! Ninety gigabytes.
+
+120
+00:07:07.090 --> 00:07:12.220
+That's twenty-two percent more, and
+now it doesn't fit on our one GPU.
+
+121
+00:07:12.530 --> 00:07:14.940
+But look at what gets read at each step.
+
+122
+00:07:15.010 --> 00:07:18.940
+That falls, from seventy-four
+gigabytes to about sixteen and a half.
+
+123
+00:07:19.440 --> 00:07:21.930
+And nearly all of that is the index scan.
+
+124
+00:07:22.080 --> 00:07:24.410
+So let's be careful
+about what we've fixed.
+
+125
+00:07:24.720 --> 00:07:26.800
+The attention read has stopped growing.
+
+126
+00:07:26.800 --> 00:07:30.890
+The scan hasn't. It still climbs, at a
+little over a fifth of the old rate.
+
+127
+00:07:32.132 --> 00:07:34.622
+So what if you go after storage itself?
+
+128
+00:07:34.852 --> 00:07:39.572
+That's DeepSeek V4. It takes the
+older tokens and pools them,
+
+129
+00:07:39.572 --> 00:07:42.062
+with two kinds of layer, taking turns.
+
+130
+00:07:42.212 --> 00:07:46.062
+One kind pools every four
+tokens into a single entry.
+
+131
+00:07:46.212 --> 00:07:48.942
+The other kind pools a
+hundred and twenty-eight.
+
+132
+00:07:49.012 --> 00:07:53.972
+And both of them keep an exact window, over
+the most recent hundred and twenty-eight
+
+133
+00:07:53.972 --> 00:07:54.862
+tokens.
+
+134
+00:07:55.413 --> 00:08:00.213
+So what does that come to? By our
+toy estimate, about nine gigabytes,
+
+135
+00:08:00.213 --> 00:08:03.333
+at a million tokens. There
+are our nine squares!
+
+136
+00:08:03.333 --> 00:08:05.903
+And that's roughly a tenth
+of the previous design.
+
+137
+00:08:06.133 --> 00:08:09.583
+Now, DeepSeek's own model
+card claims ten percent.
+
+138
+00:08:09.653 --> 00:08:13.493
+So our rough arithmetic lands in the
+right place, and I always enjoy it when
+
+139
+00:08:13.493 --> 00:08:14.383
+that happens.
+
+140
+00:08:14.883 --> 00:08:17.773
+And the price? The price is blur.
+
+141
+00:08:17.923 --> 00:08:20.813
+An old token doesn't have an
+entry of its own any more.
+
+142
+00:08:20.883 --> 00:08:22.963
+It shares one with its neighbors.
+
+143
+00:08:22.963 --> 00:08:26.013
+You can still find the street, but
+it's harder to pick out the house.
+
+144
+00:08:27.185 --> 00:08:31.505
+One rung left. And this one
+removes the token side completely.
+
+145
+00:08:31.505 --> 00:08:36.465
+Linear attention, and state-space layers,
+fold each new token into one fixed
+
+146
+00:08:36.465 --> 00:08:39.265
+matrix per head. And
+they keep nothing else.
+
+147
+00:08:39.265 --> 00:08:44.315
+No list. No entries. So for the whole
+model, that's a quarter of one gigabyte.
+
+148
+00:08:44.465 --> 00:08:48.555
+A quarter! And it stays there,
+however long the context gets.
+
+149
+00:08:49.178 --> 00:08:51.268
+So why doesn't everybody just do that?
+
+150
+00:08:51.338 --> 00:08:55.818
+Because a fixed matrix can't
+hold an unbounded past exactly.
+
+151
+00:08:55.818 --> 00:09:00.708
+Something has to go. So flagship
+models use it inside a mix.
+
+152
+00:09:00.778 --> 00:09:04.698
+Three layers with a fixed state,
+then one layer with a full cache,
+
+153
+00:09:04.698 --> 00:09:07.188
+all the way down. Eighteen gigabytes.
+
+154
+00:09:07.338 --> 00:09:09.588
+That's a quarter of the
+latent-attention cache.
+
+155
+00:09:09.738 --> 00:09:14.308
+Kimi Linear is built this way, and the
+full layers are there for exact recall.
+
+156
+00:09:15.768 --> 00:09:18.968
+Let's put these on one chart,
+with both axes logarithmic.
+
+157
+00:09:18.968 --> 00:09:21.938
+Thinner entries give you parallel lines.
+
+158
+00:09:22.088 --> 00:09:26.338
+They slide down, and that's nice,
+but the slope stays the same.
+
+159
+00:09:26.838 --> 00:09:29.328
+Dropping tokens does something different.
+
+160
+00:09:29.398 --> 00:09:33.168
+It bends the line. And for a
+while, it looks like you've won!
+
+161
+00:09:33.238 --> 00:09:35.328
+But keep following it to the right.
+
+162
+00:09:35.398 --> 00:09:38.278
+The window. The pooling. The hybrid.
+
+163
+00:09:38.278 --> 00:09:42.598
+Each one starts climbing again, because
+some layer is still storing more as
+
+164
+00:09:42.598 --> 00:09:46.128
+the tokens come in. Only the
+pure fixed state stays flat.
+
+165
+00:09:46.198 --> 00:09:48.128
+And that's the one that has to forget.
+
+166
+00:09:49.305 --> 00:09:54.355
+So the next time an attention paper comes
+out, don't worry about the acronym.
+
+167
+00:09:54.585 --> 00:09:59.155
+Just ask it three questions. Which
+side of the box does it shorten?
+
+168
+00:09:59.305 --> 00:10:02.675
+Does it shrink what's
+stored, or only what's read?
+
+169
+00:10:02.745 --> 00:10:05.795
+And what can the model no
+longer recall exactly?
+
+170
+00:10:06.357 --> 00:10:11.477
+Let's try them once, together.
+This is Kimi K3.1 Pro,
+
+171
+00:10:11.477 --> 00:10:13.647
+from November, twenty twenty-six.
+
+172
+00:10:13.957 --> 00:10:18.767
+Most of its layers hold a fixed state,
+so they store no tokens at all.
+
+173
+00:10:18.917 --> 00:10:22.197
+The rest use sparse attention,
+so they store everything,
+
+174
+00:10:22.197 --> 00:10:26.597
+and read very little of it. Two
+rungs of the ladder, in one model!
+
+175
+00:10:26.597 --> 00:10:28.207
+That's the first two questions.
+
+176
+00:10:28.437 --> 00:10:31.247
+The third one, what it
+can't recall exactly...
+
+177
+00:10:31.317 --> 00:10:32.447
+I'll leave that one with you.
+
+178
+00:10:33.591 --> 00:10:36.801
+Next time, attention
+versus fixed-size memory.
+
+179
+00:10:36.871 --> 00:10:37.911
+See you there.

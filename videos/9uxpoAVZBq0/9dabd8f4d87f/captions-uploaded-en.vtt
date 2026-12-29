@@ -1,0 +1,798 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:05.140
+Okay. Two agents, one job. There's
+a puck sliding along a track,
+
+2
+00:00:05.140 --> 00:00:07.060
+and it keeps getting knocked around.
+
+3
+00:00:07.060 --> 00:00:10.260
+The agent can push it up, push
+it down, or let it coast.
+
+4
+00:00:10.260 --> 00:00:13.150
+And it wants to keep the
+puck inside that green band.
+
+5
+00:00:13.380 --> 00:00:16.750
+Both agents have the same
+model of how the puck moves.
+
+6
+00:00:17.250 --> 00:00:21.970
+The top one is a planner. Before every
+move, it imagines sixty-four futures,
+
+7
+00:00:21.970 --> 00:00:24.690
+fifteen steps each, and
+takes the best one.
+
+8
+00:00:24.690 --> 00:00:26.690
+The bottom one imagines nothing.
+
+9
+00:00:26.690 --> 00:00:28.780
+It reads the state, and it moves.
+
+10
+00:00:29.337 --> 00:00:33.737
+So who wins? After a hundred and twenty
+steps, the planner has been in the band
+
+11
+00:00:33.737 --> 00:00:37.257
+about half the time. And the
+one that never looks ahead?
+
+12
+00:00:37.257 --> 00:00:40.377
+Almost ninety percent! How can that be?
+
+13
+00:00:40.377 --> 00:00:42.777
+Well, it did all of its imagining earlier.
+
+14
+00:00:42.777 --> 00:00:43.827
+Let me show you.
+
+15
+00:00:44.967 --> 00:00:48.097
+So, lecture nine. Learning
+inside the model.
+
+16
+00:00:49.604 --> 00:00:53.444
+If you want to learn inside a model, you
+need one that can run without the world.
+
+17
+00:00:53.444 --> 00:00:57.684
+So what does that look like? This
+is the recurrent state-space model.
+
+18
+00:00:57.684 --> 00:01:01.614
+It comes from PlaNet, and
+DreamerV3 still uses it.
+
+19
+00:01:02.114 --> 00:01:05.564
+Its state has two parts. h
+is the deterministic part.
+
+20
+00:01:05.634 --> 00:01:08.754
+It's the recurrent network's
+memory, and it carries the history.
+
+21
+00:01:08.754 --> 00:01:12.764
+And z is a random draw. It holds
+whatever the history couldn't predict.
+
+22
+00:01:13.283 --> 00:01:16.963
+Now, before it looks at anything,
+h makes a guess about z.
+
+23
+00:01:16.963 --> 00:01:21.613
+In our toy, that guess is a distribution
+over thirty-two positions on the track.
+
+24
+00:01:21.843 --> 00:01:26.403
+We call it the prior. Then the observation
+arrives, and the guess sharpens.
+
+25
+00:01:26.403 --> 00:01:31.683
+That's the posterior. Draw a z from
+that, feed z and the action back into h,
+
+26
+00:01:31.683 --> 00:01:34.003
+and go again. Guess, look, sharpen.
+
+27
+00:01:34.003 --> 00:01:35.693
+Guess, look, sharpen.
+
+28
+00:01:36.794 --> 00:01:40.794
+So let's run it. Here are
+forty-eight copies of the model,
+
+29
+00:01:40.794 --> 00:01:45.204
+all watching the same puck, and
+each one is drawing its own z.
+
+30
+00:01:45.354 --> 00:01:49.274
+While the observations keep coming in,
+they stay in a tight bundle around the
+
+31
+00:01:49.274 --> 00:01:50.324
+true position.
+
+32
+00:01:50.824 --> 00:01:53.634
+Now, what happens if we
+take the observations away?
+
+33
+00:01:53.784 --> 00:01:55.464
+Well, there's no posterior any more.
+
+34
+00:01:55.464 --> 00:02:00.344
+There's nothing to look at! So each
+copy draws z from its own prior,
+
+35
+00:02:00.344 --> 00:02:04.354
+its own blind guess, and feeds
+that back in as if it were real.
+
+36
+00:02:04.424 --> 00:02:06.514
+And the model just... keeps running.
+
+37
+00:02:06.584 --> 00:02:07.714
+It's dreaming.
+
+38
+00:02:08.306 --> 00:02:10.796
+But look how wide that fan gets.
+
+39
+00:02:10.946 --> 00:02:13.596
+Is each copy getting less
+and less sure of itself?
+
+40
+00:02:13.906 --> 00:02:18.706
+No. Follow one of them. Its guess
+is as narrow as it ever was,
+
+41
+00:02:18.706 --> 00:02:21.676
+because it only has to predict one step.
+
+42
+00:02:21.986 --> 00:02:26.306
+The fan spreads because each draw
+sends its h down a different path.
+
+43
+00:02:26.306 --> 00:02:29.906
+So the doubt about the far future
+lives in the spread of the dreams.
+
+44
+00:02:29.906 --> 00:02:31.676
+I think that's a beautiful idea.
+
+45
+00:02:32.176 --> 00:02:35.226
+And now let it look again...
+and the bundle snaps back.
+
+46
+00:02:36.858 --> 00:02:40.708
+Okay, so in a dream, the
+prior is all you've got.
+
+47
+00:02:40.778 --> 00:02:44.628
+It had better be good. But how
+do you check a blind guess?
+
+48
+00:02:45.098 --> 00:02:48.068
+You do it while real
+data is still coming in.
+
+49
+00:02:48.298 --> 00:02:51.828
+The prior guessed blind. The
+posterior saw the answer.
+
+50
+00:02:52.058 --> 00:02:55.188
+And the KL divergence measures
+the gap between them.
+
+51
+00:02:55.702 --> 00:03:00.262
+Now, there are two ways to close that
+gap, and they mean very different things.
+
+52
+00:03:00.262 --> 00:03:04.422
+You can move the prior toward the posterior,
+and then the model learns to predict
+
+53
+00:03:04.422 --> 00:03:07.542
+better. Or you can move the
+posterior toward the prior,
+
+54
+00:03:07.542 --> 00:03:09.712
+and then the model learns to see less.
+
+55
+00:03:09.862 --> 00:03:12.102
+It drops whatever it can't predict.
+
+56
+00:03:12.102 --> 00:03:16.272
+It's like getting every answer
+right by only taking easy tests.
+
+57
+00:03:16.762 --> 00:03:18.772
+So you mostly want the first one.
+
+58
+00:03:19.002 --> 00:03:23.162
+Here's how DreamerV3 does it.
+It writes the same KL twice,
+
+59
+00:03:23.162 --> 00:03:27.562
+with the stop-gradient on opposite sides,
+and then it weights the second one
+
+60
+00:03:27.562 --> 00:03:33.082
+ten times less. And once the gap is
+under one nat, both terms go flat.
+
+61
+00:03:33.082 --> 00:03:38.052
+No push at all. So the model isn't pushed
+to make z trivially easy to guess.
+
+62
+00:03:39.508 --> 00:03:42.228
+Alright, so now we have a dream.
+
+63
+00:03:42.228 --> 00:03:46.708
+What's it good for? Practice! Take
+one moment from recorded experience,
+
+64
+00:03:46.708 --> 00:03:50.628
+with its h and its z. From
+here on, no more data.
+
+65
+00:03:50.628 --> 00:03:53.998
+The actor picks an action. The
+model dreams the next state.
+
+66
+00:03:54.068 --> 00:03:56.948
+And a reward head says whether
+that state is any good.
+
+67
+00:03:56.948 --> 00:03:59.838
+Then you do it again,
+and again, and again.
+
+68
+00:03:59.988 --> 00:04:01.518
+Fifteen steps, and stop.
+
+69
+00:04:02.035 --> 00:04:05.645
+But why only one? You can start
+from many moments at once.
+
+70
+00:04:05.715 --> 00:04:09.325
+DreamerV3 starts a dream
+at every state it replays.
+
+71
+00:04:09.475 --> 00:04:12.275
+That's a thousand and
+twenty-four of them per update,
+
+72
+00:04:12.275 --> 00:04:16.435
+which makes fifteen thousand, three
+hundred and sixty imagined steps.
+
+73
+00:04:16.435 --> 00:04:17.725
+In one update!
+
+74
+00:04:18.811 --> 00:04:24.021
+Now, fifteen steps is short. What if
+the good part comes at step sixteen?
+
+75
+00:04:24.091 --> 00:04:27.701
+Something has to stand in for
+everything after the dream stops.
+
+76
+00:04:27.771 --> 00:04:31.061
+And that's the critic. It predicts
+the return from any state,
+
+77
+00:04:31.131 --> 00:04:33.941
+so its last prediction
+closes off the rollout.
+
+78
+00:04:34.441 --> 00:04:38.611
+Then you work backwards. At each
+step, the target is the reward,
+
+79
+00:04:38.681 --> 00:04:41.731
+plus a blend of two things.
+What the critic expected,
+
+80
+00:04:41.801 --> 00:04:43.571
+and what the dream went on to show.
+
+81
+00:04:43.641 --> 00:04:49.251
+Lambda sets that blend. At zero point
+nine five, it mostly trusts the dream.
+
+82
+00:04:49.321 --> 00:04:51.571
+And those are the targets
+the critic trains on.
+
+83
+00:04:52.087 --> 00:04:54.577
+So what does the actor learn from?
+
+84
+00:04:54.647 --> 00:04:58.407
+The difference. If things went
+better than the critic expected,
+
+85
+00:04:58.407 --> 00:05:02.887
+make that action more likely. If they
+went worse, make it less likely.
+
+86
+00:05:02.887 --> 00:05:07.287
+Oh, and DreamerV3 divides that
+difference by the spread of the returns,
+
+87
+00:05:07.287 --> 00:05:12.407
+and never by less than one. So big
+returns shrink, and sparse ones don't get
+
+88
+00:05:12.407 --> 00:05:13.937
+blown up into noise.
+
+89
+00:05:15.040 --> 00:05:19.370
+Let's watch that loop run. This
+is the actor's entire policy,
+
+90
+00:05:19.520 --> 00:05:22.240
+on one page. Position goes up the side.
+
+91
+00:05:22.240 --> 00:05:26.240
+Velocity goes across. And the colour
+tells you which way it pushes.
+
+92
+00:05:26.240 --> 00:05:29.370
+It starts out all white,
+with no preference at all.
+
+93
+00:05:29.600 --> 00:05:34.090
+And over on the right, those are its
+dreams, from sixty-four starting points.
+
+94
+00:05:34.590 --> 00:05:37.790
+Okay, watch both sides. The map fills in.
+
+95
+00:05:37.790 --> 00:05:40.200
+And the dreams start to
+bend toward the band.
+
+96
+00:05:40.726 --> 00:05:43.766
+Now look at that boundary. It's tilted!
+
+97
+00:05:43.766 --> 00:05:47.686
+Why would it be tilted? Well, think
+about a puck that's already moving up,
+
+98
+00:05:47.686 --> 00:05:50.816
+fast. It gets pushed down
+before it reaches the band.
+
+99
+00:05:51.046 --> 00:05:52.566
+The actor has learned to brake.
+
+100
+00:05:52.566 --> 00:05:55.536
+And it didn't take one
+new real step to do it.
+
+101
+00:05:57.067 --> 00:06:01.477
+But that's all in the dream. So let's
+test each version on the real track.
+
+102
+00:06:01.707 --> 00:06:06.267
+After fifty updates, the actor keeps the
+puck in the band seventy-eight percent
+
+103
+00:06:06.267 --> 00:06:08.597
+of the time. After six
+hundred, eighty-three.
+
+104
+00:06:08.907 --> 00:06:12.277
+And the planner? It has the same
+model, and it gets forty-eight.
+
+105
+00:06:12.777 --> 00:06:17.977
+So who did more work? Those fifty updates
+cost forty-eight thousand imagined
+
+106
+00:06:17.977 --> 00:06:22.457
+steps. That sounds like a lot. But the
+planner spends the same amount on its
+
+107
+00:06:22.457 --> 00:06:26.217
+first fifty moves. And then
+the actor's bill stops.
+
+108
+00:06:26.217 --> 00:06:28.307
+The planner's bill keeps on growing.
+
+109
+00:06:29.330 --> 00:06:31.820
+Okay, so that explains why it's cheaper.
+
+110
+00:06:31.890 --> 00:06:36.290
+But why is the planner worse? Well,
+it scores each plan with one dream,
+
+111
+00:06:36.290 --> 00:06:40.850
+and one dream is noisy. Then it takes
+the best of sixty-four noisy scores.
+
+112
+00:06:40.850 --> 00:06:44.610
+And here's the winner. This plan
+promised all fifteen steps in the band.
+
+113
+00:06:44.610 --> 00:06:45.420
+Perfect!
+
+114
+00:06:45.905 --> 00:06:50.145
+So let's check. We dream that
+same plan two hundred more times.
+
+115
+00:06:50.145 --> 00:06:51.425
+And on average, it gets about...
+
+116
+00:06:51.425 --> 00:06:55.595
+six. Six! That's worse than
+the average plan in the batch.
+
+117
+00:06:55.825 --> 00:06:58.545
+The winner was just lucky.
+And you've seen this before.
+
+118
+00:06:58.545 --> 00:07:02.705
+It's model exploitation again, only this
+time it works through the model's own
+
+119
+00:07:02.705 --> 00:07:03.435
+randomness.
+
+120
+00:07:03.928 --> 00:07:08.978
+So can you fix it? Mostly. Score every
+plan with sixteen dreams instead of one,
+
+121
+00:07:09.048 --> 00:07:11.688
+and the planner reaches seventy
+to seventy-six percent.
+
+122
+00:07:11.688 --> 00:07:14.488
+But now it costs you
+sixteen times as much.
+
+123
+00:07:14.488 --> 00:07:17.938
+And the critic? It does that
+averaging during training.
+
+124
+00:07:18.008 --> 00:07:21.298
+Every update folds more
+dreams into the same values.
+
+125
+00:07:22.738 --> 00:07:26.268
+So that's the loop. What
+happens when you scale it up?
+
+126
+00:07:26.498 --> 00:07:31.138
+Dreamer 4, from September of twenty
+twenty-five, keeps this loop and swaps out
+
+127
+00:07:31.138 --> 00:07:36.508
+the parts. First, the data. The old
+loop kept collecting new experience.
+
+128
+00:07:36.658 --> 00:07:40.658
+This one learns from two thousand, five
+hundred and forty-one hours of recorded
+
+129
+00:07:40.658 --> 00:07:44.428
+Minecraft. And while it learns,
+it never touches the game.
+
+130
+00:07:44.928 --> 00:07:49.168
+Second, the memory. The recurrent
+state becomes a transformer,
+
+131
+00:07:49.168 --> 00:07:51.978
+with one point six billion parameters.
+
+132
+00:07:52.128 --> 00:07:55.248
+And what it remembers is the last
+hundred and ninety-two frames,
+
+133
+00:07:55.248 --> 00:07:56.778
+which is about ten seconds.
+
+134
+00:07:57.352 --> 00:08:02.792
+And third, the imagining. One imagined
+step is now four denoising passes.
+
+135
+00:08:02.792 --> 00:08:06.712
+Is that fast? Well, the paper's
+starting point needed sixty-four,
+
+136
+00:08:06.712 --> 00:08:08.952
+and it ran at zero point
+eight frames per second.
+
+137
+00:08:08.952 --> 00:08:13.122
+With four passes, and a more efficient
+transformer, it runs at twenty-one.
+
+138
+00:08:14.232 --> 00:08:18.072
+But learning offline adds a
+danger, and after last lecture,
+
+139
+00:08:18.072 --> 00:08:20.082
+you can probably guess what it is.
+
+140
+00:08:20.152 --> 00:08:22.872
+Suppose the actor finds
+a flaw in the dream.
+
+141
+00:08:22.872 --> 00:08:25.192
+Who's going to correct it? Nobody!
+
+142
+00:08:25.192 --> 00:08:27.352
+No new experience is coming in.
+
+143
+00:08:27.352 --> 00:08:30.562
+So the actor starts out as a
+copy of the human players.
+
+144
+00:08:30.712 --> 00:08:33.672
+And then a second KL term keeps
+pulling it back toward that copy,
+
+145
+00:08:33.672 --> 00:08:35.282
+like a dog on a leash.
+
+146
+00:08:35.782 --> 00:08:40.502
+And it listens to less. Dreamer 4
+keeps only the sign of each advantage.
+
+147
+00:08:40.502 --> 00:08:42.432
+Better than expected, or worse.
+
+148
+00:08:42.502 --> 00:08:45.072
+And how much better?
+That gets thrown away.
+
+149
+00:08:46.106 --> 00:08:50.996
+So what did all of that buy?
+Picture a thousand one-hour games.
+
+150
+00:08:51.146 --> 00:08:54.996
+In over nine hundred of them,
+it makes a stone pickaxe.
+
+151
+00:08:55.146 --> 00:08:58.036
+In two hundred and ninety, an iron one.
+
+152
+00:08:58.106 --> 00:09:00.596
+And in seven... it finds a diamond.
+
+153
+00:09:01.096 --> 00:09:04.056
+Now, I'll be honest with you,
+seven in a thousand is small.
+
+154
+00:09:04.056 --> 00:09:08.386
+But the paper calls it the first agent
+to get there purely from offline data.
+
+155
+00:09:08.536 --> 00:09:10.466
+No practice in the game itself.
+
+156
+00:09:10.536 --> 00:09:13.426
+It had recordings, and it had dreams.
+
+157
+00:09:14.893 --> 00:09:20.333
+Alright, three things to keep. A model
+that predicts one step can run on its
+
+158
+00:09:20.333 --> 00:09:23.383
+own samples. And that's a dream.
+
+159
+00:09:23.453 --> 00:09:27.303
+The KL loss trains the blind
+guess to match the informed one.
+
+160
+00:09:27.373 --> 00:09:29.543
+That's what makes the dream worth using.
+
+161
+00:09:29.693 --> 00:09:33.463
+And searching before every
+move costs you every time.
+
+162
+00:09:33.773 --> 00:09:37.863
+Learning in the dream costs you
+once, and it averages out the luck.
+
+163
+00:09:38.351 --> 00:09:43.161
+If you train one yourself, log how
+often the KL sits at its one-nat floor.
+
+164
+00:09:43.391 --> 00:09:46.841
+At the floor, it has stopped
+pushing the blind guess to improve.
+
+165
+00:09:47.071 --> 00:09:50.191
+And then ask two questions.
+Would you trust this dream,
+
+166
+00:09:50.191 --> 00:09:53.631
+if you had to practice in it?
+And when a plan looks perfect...
+
+167
+00:09:53.631 --> 00:09:55.641
+is it good, or is it lucky?
+
+168
+00:09:56.792 --> 00:09:59.912
+Next time, we predict
+meaning instead of pixels.
+
+169
+00:09:59.912 --> 00:10:00.632
+See you there.

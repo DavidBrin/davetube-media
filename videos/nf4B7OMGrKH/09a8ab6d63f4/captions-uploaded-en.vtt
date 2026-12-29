@@ -1,0 +1,781 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:05.860
+Okay, here's a puzzle. This little
+block has to get to the green square.
+
+2
+00:00:05.860 --> 00:00:10.660
+That's the whole job. And in between,
+there's a patch of television static,
+
+3
+00:00:10.660 --> 00:00:13.550
+redrawn at random on every single frame.
+
+4
+00:00:13.860 --> 00:00:17.550
+Now, the block gets some help.
+It has a model of the world.
+
+5
+00:00:17.620 --> 00:00:22.910
+For any push, that model predicts the
+next frame as well as a pixel model can.
+
+6
+00:00:23.410 --> 00:00:26.210
+So this should be easy,
+right? Let's watch.
+
+7
+00:00:26.210 --> 00:00:29.090
+Off it goes. It slides
+into the static, and...
+
+8
+00:00:29.090 --> 00:00:32.610
+it doesn't come out. Forty steps
+later, it's still in there,
+
+9
+00:00:32.610 --> 00:00:33.660
+going nowhere.
+
+10
+00:00:34.180 --> 00:00:36.500
+Alright, so let's change one thing.
+
+11
+00:00:36.500 --> 00:00:38.910
+Same planner. Same random seed.
+
+12
+00:00:39.060 --> 00:00:41.620
+The only difference is
+what the model predicts.
+
+13
+00:00:41.620 --> 00:00:43.390
+Twenty steps, and it's there.
+
+14
+00:00:43.890 --> 00:00:48.370
+And that wasn't a lucky seed. Over two
+hundred runs, the first version gets
+
+15
+00:00:48.370 --> 00:00:51.010
+there thirty-six times.
+And the second one?
+
+16
+00:00:51.010 --> 00:00:53.740
+Every time. Two hundred
+out of two hundred.
+
+17
+00:00:54.842 --> 00:00:58.612
+So, lecture ten. Predict
+meaning, not pixels.
+
+18
+00:01:00.090 --> 00:01:01.940
+Let's start with the prediction itself.
+
+19
+00:01:02.170 --> 00:01:05.540
+Here's one frame. And here's
+one push, to the right.
+
+20
+00:01:05.850 --> 00:01:07.300
+So what comes next?
+
+21
+00:01:07.800 --> 00:01:11.330
+Well, it depends! There
+are lots of right answers.
+
+22
+00:01:11.400 --> 00:01:15.160
+The block slips a little, and it
+slips differently every time.
+
+23
+00:01:15.160 --> 00:01:19.010
+And every pixel of that static
+is a fresh random draw.
+
+24
+00:01:19.552 --> 00:01:24.672
+So pretend you're the model. You get
+one guess, and you're graded on squared
+
+25
+00:01:24.672 --> 00:01:29.472
+error. What do you say? Your best single
+guess is the average of all of them.
+
+26
+00:01:29.472 --> 00:01:32.922
+So let's do it. Let's average
+a few of these futures,
+
+27
+00:01:32.992 --> 00:01:35.632
+and then a few hundred. Watch the static.
+
+28
+00:01:35.632 --> 00:01:40.112
+It cancels out, to flat gray.
+And the block gets soft edges,
+
+29
+00:01:40.112 --> 00:01:43.402
+because if you average a bunch of
+nearby positions, you get a blur.
+
+30
+00:01:43.947 --> 00:01:48.117
+And here's the painful part.
+That gray smear is the optimum.
+
+31
+00:01:48.267 --> 00:01:50.187
+It's the best score you can get.
+
+32
+00:01:50.187 --> 00:01:52.037
+A bigger network won't beat it.
+
+33
+00:01:52.107 --> 00:01:53.957
+More data won't beat it, either.
+
+34
+00:01:55.094 --> 00:01:58.134
+So, we're at the optimum.
+Is the loss zero?
+
+35
+00:01:58.134 --> 00:02:01.824
+No! There's still some left over,
+and you can't get rid of it.
+
+36
+00:02:02.134 --> 00:02:06.214
+Here it is, pixel by pixel. And I
+want to know where it came from,
+
+37
+00:02:06.214 --> 00:02:09.174
+so let's sort it. The red is static.
+
+38
+00:02:09.174 --> 00:02:11.104
+And the blue is the block slipping.
+
+39
+00:02:11.604 --> 00:02:16.404
+Now look at that bar. About ninety-five
+percent of what's left is static.
+
+40
+00:02:16.404 --> 00:02:17.534
+Ninety-five!
+
+41
+00:02:18.096 --> 00:02:22.106
+So what? Why should you
+care about leftover loss?
+
+42
+00:02:22.336 --> 00:02:25.946
+Well, because that leftover
+is also your training signal.
+
+43
+00:02:26.176 --> 00:02:30.256
+Take any single example. The gradient
+is proportional to the prediction,
+
+44
+00:02:30.256 --> 00:02:32.186
+minus the frame you actually got.
+
+45
+00:02:32.336 --> 00:02:37.056
+And nearly all of that vector is
+noise, that no input could explain.
+
+46
+00:02:37.056 --> 00:02:38.506
+That should make you nervous.
+
+47
+00:02:39.006 --> 00:02:43.646
+And yes, this is a toy world. But
+real video has static of its own.
+
+48
+00:02:43.646 --> 00:02:45.806
+It's in the leaves. It's in the water.
+
+49
+00:02:45.806 --> 00:02:50.216
+It's in the camera sensor. And a
+pixel model gets graded on all of it.
+
+50
+00:02:51.688 --> 00:02:54.968
+So what do we do? We put
+an encoder in front.
+
+51
+00:02:54.968 --> 00:02:58.328
+It looks at the frame, and
+it writes down a short code.
+
+52
+00:02:58.328 --> 00:03:02.648
+Ours is written by hand. It's got
+forty-eight units, laid out on a grid,
+
+53
+00:03:02.648 --> 00:03:05.618
+and each one lights up when
+the block is near its spot.
+
+54
+00:03:06.118 --> 00:03:10.118
+Now watch both sides. The
+static keeps churning away,
+
+55
+00:03:10.118 --> 00:03:11.728
+and the code doesn't even notice.
+
+56
+00:03:11.878 --> 00:03:14.918
+But move the block, and the
+code moves right along with it.
+
+57
+00:03:14.918 --> 00:03:17.248
+Where the block is. That's all it knows.
+
+58
+00:03:18.329 --> 00:03:21.209
+And now, we predict in that space.
+
+59
+00:03:21.209 --> 00:03:23.779
+Take the frame you've got, and encode it.
+
+60
+00:03:24.009 --> 00:03:29.129
+A predictor takes that code, plus the
+push, and it gives you the next code.
+
+61
+00:03:29.129 --> 00:03:30.739
+So how do you know if it's right?
+
+62
+00:03:30.969 --> 00:03:34.329
+You take the real next frame, and
+you put that through an encoder,
+
+63
+00:03:34.329 --> 00:03:38.419
+too. And the loss is just the
+distance between those two codes.
+
+64
+00:03:38.569 --> 00:03:42.739
+Did you notice what's missing? Nothing
+ever gets turned back into pixels.
+
+65
+00:03:43.296 --> 00:03:47.706
+This has a name. It's a joint-embedding
+predictive architecture.
+
+66
+00:03:47.936 --> 00:03:50.576
+JEPA, for short. And remember that bar?
+
+67
+00:03:50.576 --> 00:03:55.936
+Same world, same push. With pixels,
+nearly all of it was static.
+
+68
+00:03:55.936 --> 00:03:59.226
+With codes, all of the loss
+that's left comes from the block.
+
+69
+00:03:59.726 --> 00:04:03.246
+But I should be fair here. We
+told our encoder what to ignore.
+
+70
+00:04:03.246 --> 00:04:07.646
+A trained one has to discover it, and nothing
+guarantees that it drops any particular
+
+71
+00:04:07.646 --> 00:04:08.456
+detail.
+
+72
+00:04:09.919 --> 00:04:13.289
+So, are we done? Just predict codes?
+
+73
+00:04:13.359 --> 00:04:16.249
+Well, there's a catch,
+and it's a nasty one.
+
+74
+00:04:16.399 --> 00:04:20.569
+Here are three different frames,
+each one with its own code.
+
+75
+00:04:20.639 --> 00:04:22.969
+Now suppose the encoder gets lazy.
+
+76
+00:04:23.119 --> 00:04:27.129
+It drifts toward giving the
+same answer, for everything.
+
+77
+00:04:27.199 --> 00:04:29.129
+What happens to the prediction loss?
+
+78
+00:04:29.199 --> 00:04:32.409
+It falls. And it keeps
+falling, all the way to zero.
+
+79
+00:04:32.479 --> 00:04:34.969
+A perfect score, for predicting nothing.
+
+80
+00:04:35.531 --> 00:04:41.381
+And the planner? It's lost, because now
+every plan scores exactly the same.
+
+81
+00:04:41.531 --> 00:04:45.291
+This is called collapse, and
+predicting features invites it.
+
+82
+00:04:45.291 --> 00:04:48.331
+Why? Because the model helps
+to make its own target.
+
+83
+00:04:48.331 --> 00:04:50.731
+It's a student who gets to write the exam.
+
+84
+00:04:50.731 --> 00:04:52.971
+And the easy way to a perfect score...
+
+85
+00:04:52.971 --> 00:04:54.981
+is to write an easy exam.
+
+86
+00:04:56.106 --> 00:05:00.675
+So how do you stop it?
+V-JEPA 2 has two guards.
+
+87
+00:05:00.745 --> 00:05:03.875
+Here's the first one. The
+loss sends a gradient back.
+
+88
+00:05:03.945 --> 00:05:08.026
+And if that gradient ran into both
+encoders, then each one could move to meet
+
+89
+00:05:08.026 --> 00:05:11.396
+the other. So a
+stop-gradient cuts one side.
+
+90
+00:05:11.706 --> 00:05:16.115
+The prediction has to chase the target,
+and it can't pull the target any closer.
+
+91
+00:05:16.616 --> 00:05:20.776
+And guard number two? The weights on the
+target side are just a moving average
+
+92
+00:05:20.776 --> 00:05:23.656
+of the main encoder's weights.
+So they don't race ahead.
+
+93
+00:05:23.656 --> 00:05:25.026
+They trail along behind.
+
+94
+00:05:25.561 --> 00:05:30.841
+But even then, be careful. A low JEPA
+loss says very little about the features,
+
+95
+00:05:30.841 --> 00:05:33.571
+all by itself. So how do you judge them?
+
+96
+00:05:33.721 --> 00:05:36.531
+By what they let you do. Probe them.
+
+97
+00:05:36.761 --> 00:05:38.051
+Or plan with them.
+
+98
+00:05:39.561 --> 00:05:43.241
+So let's plan! Take a picture
+of the goal, and encode it,
+
+99
+00:05:43.241 --> 00:05:47.811
+once. And now every place the
+block could be has an energy.
+
+100
+00:05:48.201 --> 00:05:51.241
+That's the distance from its
+code, to the goal's code.
+
+101
+00:05:51.241 --> 00:05:54.451
+So draw that as a landscape,
+and what do you get?
+
+102
+00:05:54.601 --> 00:05:57.171
+You get a funnel! And the
+goal's at the bottom.
+
+103
+00:05:57.321 --> 00:05:58.691
+I think this is lovely.
+
+104
+00:05:59.265 --> 00:06:03.115
+But how do you get down
+there? The planner guesses.
+
+105
+00:06:03.185 --> 00:06:07.665
+It samples sixty-four short sequences
+of pushes, and it predicts where each
+
+106
+00:06:07.665 --> 00:06:12.145
+one ends. It keeps the eight with the
+lowest energy, and it samples again,
+
+107
+00:06:12.145 --> 00:06:13.985
+around those. Three rounds of that.
+
+108
+00:06:13.985 --> 00:06:16.715
+And then it makes one
+push. Just the first one!
+
+109
+00:06:16.785 --> 00:06:19.995
+It looks at the new frame,
+and it starts all over again.
+
+110
+00:06:20.495 --> 00:06:23.145
+Now, far from the goal, the slope is tiny.
+
+111
+00:06:23.215 --> 00:06:25.625
+Is that a problem? No, it's fine.
+
+112
+00:06:25.935 --> 00:06:28.015
+The planner never asks how steep it is.
+
+113
+00:06:28.015 --> 00:06:31.705
+It only compares plans, so
+any slope at all is enough.
+
+114
+00:06:32.859 --> 00:06:35.099
+So that's the landscape in codes.
+
+115
+00:06:35.099 --> 00:06:36.859
+What does it look like in pixels?
+
+116
+00:06:36.859 --> 00:06:40.059
+Here it comes. Out on the plain
+background, it's a table.
+
+117
+00:06:40.059 --> 00:06:45.179
+Completely flat. The energy only drops
+once the predicted block overlaps the
+
+118
+00:06:45.179 --> 00:06:49.429
+goal. So a near miss costs you
+just as much as a far one.
+
+119
+00:06:49.962 --> 00:06:52.842
+And the static? The static is a ditch.
+
+120
+00:06:52.842 --> 00:06:56.842
+But why would it be a ditch? Well, put
+the block on the plain background,
+
+121
+00:06:56.842 --> 00:07:01.402
+and it's a big mismatch. Put that
+same block on random texture,
+
+122
+00:07:01.402 --> 00:07:04.762
+and it adds less. So sitting
+in the static is cheaper.
+
+123
+00:07:04.762 --> 00:07:08.922
+And the floor's bumpy, too, because the
+goal picture has random pixels of its
+
+124
+00:07:08.922 --> 00:07:13.092
+own. So the block slides
+in, finds a dip, and stays.
+
+125
+00:07:13.592 --> 00:07:18.482
+Out of two hundred runs, the pixel planner
+failed a hundred and sixty-four times.
+
+126
+00:07:18.712 --> 00:07:22.962
+And in a hundred and sixty-two of
+those, it ended up inside the static.
+
+127
+00:07:23.985 --> 00:07:26.945
+Okay, so the static must be the problem.
+
+128
+00:07:26.945 --> 00:07:29.105
+Take it away, and pixels should work.
+
+129
+00:07:29.105 --> 00:07:29.675
+Right?
+
+130
+00:07:30.175 --> 00:07:33.615
+Well, here are two hundred
+runs, with no static at all.
+
+131
+00:07:33.615 --> 00:07:35.545
+And the number that get there is...
+
+132
+00:07:35.855 --> 00:07:40.345
+fourteen. Fourteen! That's worse
+than the thirty-six we had before.
+
+133
+00:07:40.845 --> 00:07:44.685
+So what's going on? Without the
+ditch, all that's left is the table,
+
+134
+00:07:44.685 --> 00:07:48.365
+and the blocks just wander. The ditch
+had been dragging some of them toward
+
+135
+00:07:48.365 --> 00:07:53.085
+the goal, by luck. Now put the static
+back, but move the goal close by.
+
+136
+00:07:53.085 --> 00:07:57.015
+And pixels do fine! A hundred and
+ninety-two, out of two hundred.
+
+137
+00:07:57.596 --> 00:08:01.446
+So in this world, the bigger
+problem is the distance.
+
+138
+00:08:01.756 --> 00:08:04.406
+Pixel distance can't tell you
+that you're getting warmer.
+
+139
+00:08:04.556 --> 00:08:06.566
+A good representation can.
+
+140
+00:08:08.077 --> 00:08:11.117
+Now, does this work outside of a toy?
+
+141
+00:08:11.117 --> 00:08:16.007
+V-JEPA 2-AC runs this
+loop on a real robot arm.
+
+142
+00:08:16.077 --> 00:08:21.367
+The encoder is frozen, after pretraining
+on over a million hours of video.
+
+143
+00:08:21.597 --> 00:08:25.837
+On top of it sits a predictor that takes
+actions, and that part was trained
+
+144
+00:08:25.837 --> 00:08:28.967
+on under sixty-two hours of robot video.
+
+145
+00:08:29.197 --> 00:08:32.637
+You hand it a picture of the goal, and
+it searches for actions that reach that
+
+146
+00:08:32.637 --> 00:08:33.367
+embedding.
+
+147
+00:08:33.844 --> 00:08:38.964
+So how fast is it? In the paper's comparison,
+it needs sixteen seconds to choose
+
+148
+00:08:38.964 --> 00:08:43.844
+each action. And Cosmos, which plans
+in pixel space, takes four minutes.
+
+149
+00:08:43.844 --> 00:08:45.934
+That's with a tenth as many samples!
+
+150
+00:08:46.434 --> 00:08:47.884
+But I should be honest with you.
+
+151
+00:08:48.034 --> 00:08:50.924
+Real features aren't as
+tidy as our toy ones.
+
+152
+00:08:50.994 --> 00:08:53.724
+Our funnel slopes toward
+the goal from everywhere.
+
+153
+00:08:53.874 --> 00:08:56.834
+The paper only calls its
+landscape relatively smooth,
+
+154
+00:08:56.834 --> 00:09:01.154
+and locally convex. And for pick-and-place,
+the model got a little help.
+
+155
+00:09:01.154 --> 00:09:04.764
+It was given two sub-goal pictures,
+on the way to the final one.
+
+156
+00:09:06.279 --> 00:09:10.999
+So, three things to keep. A pixel
+model, trained with squared error,
+
+157
+00:09:10.999 --> 00:09:13.969
+spends most of its loss on
+whatever it can't predict.
+
+158
+00:09:14.039 --> 00:09:17.479
+Predict a representation instead,
+and you can drop that noise.
+
+159
+00:09:17.479 --> 00:09:21.559
+But you can also drop everything, so
+something has to prevent collapse.
+
+160
+00:09:21.559 --> 00:09:24.769
+And planning needs a distance
+that shrinks as you get closer.
+
+161
+00:09:25.316 --> 00:09:28.996
+So when you train one of these
+yourself, don't trust the loss.
+
+162
+00:09:28.996 --> 00:09:33.316
+Freeze the features. Fit a small
+probe, for something you care about.
+
+163
+00:09:33.316 --> 00:09:36.926
+And then compare it with the
+same probe, on raw frames.
+
+164
+00:09:37.076 --> 00:09:39.006
+And ask yourself two questions.
+
+165
+00:09:39.316 --> 00:09:42.526
+What did my encoder keep?
+And what did it throw away?
+
+166
+00:09:43.607 --> 00:09:46.727
+Next time, we go and meet
+the frontier simulators.
+
+167
+00:09:46.727 --> 00:09:47.687
+See you there.

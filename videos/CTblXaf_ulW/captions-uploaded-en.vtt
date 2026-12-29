@@ -1,0 +1,24 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:03.900
+We are starting in btree.c, line one.
+
+2
+00:00:04.200 --> 00:00:08.200
+One INSERT, all the way down
+to the page cache. No slides.
+
+3
+00:00:08.600 --> 00:00:12.400
+The comment at the top of this file
+is longer than most papers.
+
+4
+00:00:12.800 --> 00:00:16.400
+Read it. It is the actual design document.
+
+5
+00:00:16.800 --> 00:00:21.000
+Overflow pages and the freelist
+are part two.

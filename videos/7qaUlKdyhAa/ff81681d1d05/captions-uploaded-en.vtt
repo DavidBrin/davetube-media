@@ -1,0 +1,765 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.580
+Okay. I've got two world models here,
+and they both have the same job:
+
+2
+00:00:04.580 --> 00:00:08.030
+predict what a small robot's
+camera is going to see next.
+
+3
+00:00:08.180 --> 00:00:13.460
+Model A is sharp. Look at it! Every
+single frame passes for the real thing.
+
+4
+00:00:13.460 --> 00:00:15.630
+And Model B... draws a smear.
+
+5
+00:00:16.130 --> 00:00:19.090
+So which one would you
+pick? Well, let's find out.
+
+6
+00:00:19.090 --> 00:00:23.250
+We'll hand each of them to the same
+planner, and ask it to drive the robot over
+
+7
+00:00:23.250 --> 00:00:26.540
+to a green beacon. Sixteen tries each.
+
+8
+00:00:26.610 --> 00:00:30.050
+Model B, the smear, gets there
+sixteen times out of sixteen.
+
+9
+00:00:30.050 --> 00:00:32.940
+And Model A? It never does. Not once.
+
+10
+00:00:34.033 --> 00:00:37.483
+So, lecture twelve. Is
+it a useful world model?
+
+11
+00:00:38.940 --> 00:00:40.940
+Now, both of these models are toys.
+
+12
+00:00:40.940 --> 00:00:44.460
+We built them, so we know exactly
+what's wrong with each one.
+
+13
+00:00:44.460 --> 00:00:46.630
+And here's the world they have to predict.
+
+14
+00:00:46.780 --> 00:00:49.740
+The robot drives around an
+arena, with one wall in it.
+
+15
+00:00:49.740 --> 00:00:53.660
+It can't see the whole place. Its
+camera gets a six by six window,
+
+16
+00:00:53.660 --> 00:00:56.780
+and that's it. So the model
+has two things to work out:
+
+17
+00:00:56.780 --> 00:00:59.910
+where the robot goes, and
+what the camera shows.
+
+18
+00:01:00.443 --> 00:01:03.493
+Alright, so what would make
+one of these models good?
+
+19
+00:01:03.563 --> 00:01:07.413
+A survey from September of twenty
+twenty-six gives us three levels.
+
+20
+00:01:07.563 --> 00:01:11.323
+Level one, plausible. The prediction
+keeps the right structure.
+
+21
+00:01:11.323 --> 00:01:15.403
+Level two, controllable. It also
+predicts how your actions change things.
+
+22
+00:01:15.403 --> 00:01:19.803
+And level three, actionable. You plan with
+it, and you get a gain you can actually
+
+23
+00:01:19.803 --> 00:01:20.533
+measure.
+
+24
+00:01:21.033 --> 00:01:23.593
+Did you notice what's
+missing? Looking real.
+
+25
+00:01:23.593 --> 00:01:27.193
+It's not one of the three! And yet
+it's how most of us judge a demo.
+
+26
+00:01:27.193 --> 00:01:28.403
+So let's start there.
+
+27
+00:01:29.863 --> 00:01:32.753
+Here's a judge whose whole job is realism.
+
+28
+00:01:32.983 --> 00:01:36.193
+It gets the predicted
+frame, and nothing else.
+
+29
+00:01:36.743 --> 00:01:40.113
+And it asks three questions. Is it sharp?
+
+30
+00:01:40.263 --> 00:01:42.753
+Is everything moving at a possible speed?
+
+31
+00:01:42.983 --> 00:01:47.873
+Is the robot outside the wall? And Model
+A passes, on every frame we tested.
+
+32
+00:01:48.373 --> 00:01:52.623
+Sounds great, right? Well, here's
+what the judge never got to see.
+
+33
+00:01:52.693 --> 00:01:54.533
+We told the robot to push west.
+
+34
+00:01:54.533 --> 00:01:56.693
+And in the real arena, it went west.
+
+35
+00:01:56.693 --> 00:01:58.213
+So where does the model have it?
+
+36
+00:01:58.213 --> 00:01:59.983
+Over by the wall, heading east.
+
+37
+00:02:00.508 --> 00:02:02.428
+So think about what we've got here.
+
+38
+00:02:02.428 --> 00:02:05.948
+It's a perfectly good picture of
+something that didn't happen.
+
+39
+00:02:05.948 --> 00:02:09.158
+And if all you ever see is
+the picture, you can't tell.
+
+40
+00:02:10.714 --> 00:02:13.434
+So let's test the thing we actually need.
+
+41
+00:02:13.434 --> 00:02:17.594
+Start from one state. And now
+try all eight directions,
+
+42
+00:02:17.594 --> 00:02:20.884
+six steps each. Same start, every time.
+
+43
+00:02:21.274 --> 00:02:24.314
+In the real arena, you get
+eight different endings.
+
+44
+00:02:24.314 --> 00:02:27.924
+Of course you do! You did
+eight different things.
+
+45
+00:02:28.424 --> 00:02:31.314
+Now ask Model A the same eight questions.
+
+46
+00:02:31.624 --> 00:02:34.354
+What if I go east? What if I go south?
+
+47
+00:02:34.424 --> 00:02:39.474
+What if I go west? And it gives
+you the same answer, every time.
+
+48
+00:02:39.544 --> 00:02:43.864
+That's its flaw. It ignores your action,
+and just assumes the robot will keep
+
+49
+00:02:43.864 --> 00:02:45.234
+going the way it was going.
+
+50
+00:02:46.380 --> 00:02:50.630
+Can we put a number on that? We
+can, and I like how it's done.
+
+51
+00:02:50.700 --> 00:02:53.030
+You look at the gaps between the endings.
+
+52
+00:02:53.180 --> 00:02:56.940
+If I do this instead of that,
+how far apart do I end up?
+
+53
+00:02:56.940 --> 00:03:01.180
+Add up the error in every gap,
+divide by the size of the real gaps,
+
+54
+00:03:01.180 --> 00:03:04.540
+and subtract that from
+one. So one is perfect.
+
+55
+00:03:04.540 --> 00:03:07.500
+And Model A? All of its gaps are zero.
+
+56
+00:03:07.500 --> 00:03:09.350
+So it scores zero.
+
+57
+00:03:09.932 --> 00:03:13.862
+But why gaps? Why not just
+check the endings themselves?
+
+58
+00:03:13.932 --> 00:03:17.462
+Well, take a third model. This
+one has a constant push in it,
+
+59
+00:03:17.532 --> 00:03:19.932
+and it drags every
+prediction the same way.
+
+60
+00:03:19.932 --> 00:03:24.172
+So every ending is off. But when you
+subtract one ending from another,
+
+61
+00:03:24.172 --> 00:03:27.372
+an error that every action
+shares just cancels out.
+
+62
+00:03:27.372 --> 00:03:29.772
+And this model scores
+zero point eight six.
+
+63
+00:03:29.772 --> 00:03:33.542
+It only loses points because it
+also exaggerates every thrust.
+
+64
+00:03:34.644 --> 00:03:37.614
+And now you can see why
+that planner got nowhere.
+
+65
+00:03:38.004 --> 00:03:39.764
+Think about what a planner does.
+
+66
+00:03:39.764 --> 00:03:44.724
+At every step, it makes up forty
+action sequences, imagines each one,
+
+67
+00:03:44.724 --> 00:03:49.444
+and picks the cheapest. In an accurate
+model, those forty plans spread out.
+
+68
+00:03:49.444 --> 00:03:52.564
+They end in different places,
+so they have different costs,
+
+69
+00:03:52.564 --> 00:03:54.254
+and there's something to choose between.
+
+70
+00:03:54.735 --> 00:03:58.585
+Now look at Model A. All forty
+plans land in the same place.
+
+71
+00:03:58.735 --> 00:04:02.345
+Forty plans, one cost. So
+what is there to rank?
+
+72
+00:04:02.415 --> 00:04:05.375
+Nothing! The planner takes
+the first one on the list,
+
+73
+00:04:05.375 --> 00:04:09.135
+and the robot just wanders.
+Zero out of sixteen.
+
+74
+00:04:09.135 --> 00:04:11.215
+And you know what else
+gets zero out of sixteen?
+
+75
+00:04:11.215 --> 00:04:12.665
+Random actions.
+
+76
+00:04:13.871 --> 00:04:16.191
+Okay, but what about the smear?
+
+77
+00:04:16.191 --> 00:04:18.601
+How does that one ever find the beacon?
+
+78
+00:04:19.151 --> 00:04:21.151
+Well, look at the middle of the blur.
+
+79
+00:04:21.151 --> 00:04:23.711
+It's exactly where the robot will be.
+
+80
+00:04:23.711 --> 00:04:26.201
+And the center is what the planner uses.
+
+81
+00:04:26.351 --> 00:04:28.441
+It never even looks at the pixels.
+
+82
+00:04:28.987 --> 00:04:34.357
+But don't relax yet. That's only safe
+because this world is deterministic.
+
+83
+00:04:34.427 --> 00:04:38.507
+Suppose it weren't. Suppose the
+robot might pass a wall on the left,
+
+84
+00:04:38.507 --> 00:04:43.467
+or it might pass on the right. What's
+the average of those two futures?
+
+85
+00:04:43.467 --> 00:04:45.237
+It goes straight through the wall!
+
+86
+00:04:45.387 --> 00:04:49.227
+So in a world that branches, a
+blurry model can mislead you,
+
+87
+00:04:49.227 --> 00:04:49.877
+too.
+
+88
+00:04:51.441 --> 00:04:53.041
+Alright, here's the whole bench.
+
+89
+00:04:53.041 --> 00:04:57.051
+Six models, and five tests.
+We've done the first two.
+
+90
+00:04:57.201 --> 00:05:01.841
+Next is drift. You let the model run on
+its own predictions for twenty steps,
+
+91
+00:05:01.841 --> 00:05:04.011
+and measure how far off it ends up.
+
+92
+00:05:04.321 --> 00:05:08.491
+Then memory. Drive away from a
+landmark, come back, and check:
+
+93
+00:05:08.721 --> 00:05:10.241
+does the prediction still have it?
+
+94
+00:05:10.241 --> 00:05:14.241
+And then recovery. Shove the robot, and
+count the steps until the model catches
+
+95
+00:05:14.241 --> 00:05:14.651
+up.
+
+96
+00:05:15.178 --> 00:05:19.748
+So that leaves three models we haven't
+met yet, with one bad mark each.
+
+97
+00:05:19.898 --> 00:05:23.748
+One drifts. One forgets.
+And one is slow to recover.
+
+98
+00:05:23.898 --> 00:05:27.898
+Now, I've kept the planner's column
+covered, because I want you to guess.
+
+99
+00:05:27.898 --> 00:05:30.788
+Which of those three can
+still drive the robot?
+
+100
+00:05:31.850 --> 00:05:34.890
+Okay. The one that drifts? It's fine.
+
+101
+00:05:34.890 --> 00:05:40.260
+Running on its own for twenty steps, it
+ends up one point one four units off,
+
+102
+00:05:40.330 --> 00:05:43.140
+in an arena that's only twelve units wide.
+
+103
+00:05:43.290 --> 00:05:47.210
+And it still reaches the beacon
+sixteen times out of sixteen.
+
+104
+00:05:47.210 --> 00:05:51.700
+How? Because the planner looks at the
+real robot, on every single step.
+
+105
+00:05:52.090 --> 00:05:54.820
+So the error never gets
+long enough to build up.
+
+106
+00:05:55.811 --> 00:05:59.901
+The one that forgets? Useless.
+And it looks so good on paper!
+
+107
+00:05:59.971 --> 00:06:03.491
+It passes action. It passes drift.
+
+108
+00:06:03.491 --> 00:06:06.131
+It passes recovery. But
+here's the trouble.
+
+109
+00:06:06.131 --> 00:06:09.731
+The beacon's position gets
+announced once, at the start,
+
+110
+00:06:09.731 --> 00:06:12.371
+and then it's out of
+view, behind the wall.
+
+111
+00:06:12.371 --> 00:06:14.301
+So the model has to remember it.
+
+112
+00:06:14.371 --> 00:06:16.541
+And after four steps without seeing it...
+
+113
+00:06:16.691 --> 00:06:20.621
+the model drops it. Now
+the planner has no target.
+
+114
+00:06:20.691 --> 00:06:23.261
+It fails fifteen times out of sixteen.
+
+115
+00:06:24.389 --> 00:06:26.399
+And the one that's slow to recover?
+
+116
+00:06:26.549 --> 00:06:30.879
+That one gets nine. Its problem is
+that it trusts itself too much.
+
+117
+00:06:31.029 --> 00:06:34.789
+You show it where the robot really is,
+and it moves only twelve percent of the
+
+118
+00:06:34.789 --> 00:06:38.319
+way there. So here's one
+of the runs it loses.
+
+119
+00:06:38.389 --> 00:06:40.959
+A shove leaves the robot
+pinned against the wall.
+
+120
+00:06:41.029 --> 00:06:43.749
+But the model's belief slides
+right around the end of it,
+
+121
+00:06:43.749 --> 00:06:48.149
+and keeps going. And from then on, the
+planner is steering a robot that isn't
+
+122
+00:06:48.149 --> 00:06:48.719
+there.
+
+123
+00:06:49.786 --> 00:06:54.906
+So is that the rule? One bad mark on
+the right test, and you throw the model
+
+124
+00:06:54.906 --> 00:06:58.996
+out? Let's check. Take Model
+A, the one that ignored us,
+
+125
+00:06:59.066 --> 00:07:00.996
+and turn its flaw down to half.
+
+126
+00:07:01.226 --> 00:07:04.426
+Its action score is only
+zero point six one.
+
+127
+00:07:04.426 --> 00:07:07.706
+And it still gets there
+sixteen times out of sixteen!
+
+128
+00:07:07.706 --> 00:07:11.546
+A little slower, about forty steps
+instead of a perfect model's thirty-four,
+
+129
+00:07:11.546 --> 00:07:12.516
+but it gets there.
+
+130
+00:07:13.096 --> 00:07:18.216
+Why does that work? Because a planner
+only needs the plans in the right order,
+
+131
+00:07:18.216 --> 00:07:20.466
+and half a response keeps enough of it.
+
+132
+00:07:20.616 --> 00:07:24.696
+Now go to three quarters. The
+score is zero point three two,
+
+133
+00:07:24.696 --> 00:07:26.946
+and suddenly it's ten out of sixteen.
+
+134
+00:07:27.096 --> 00:07:30.296
+So the component tests tell
+you where a model is weak.
+
+135
+00:07:30.296 --> 00:07:34.146
+But does that weakness matter? To
+know that, you have to run the task.
+
+136
+00:07:35.652 --> 00:07:39.502
+Okay, so that's our toy. What
+about real video models?
+
+137
+00:07:39.732 --> 00:07:41.572
+They come apart in the same places.
+
+138
+00:07:41.572 --> 00:07:46.292
+Take Physics-IQ. It shows a model
+up to three seconds of real video,
+
+139
+00:07:46.292 --> 00:07:48.862
+or just one frame, if
+that's all it can take.
+
+140
+00:07:49.092 --> 00:07:52.382
+And then it says keep going,
+for five more seconds.
+
+141
+00:07:52.612 --> 00:07:56.452
+Now, Sora had the best
+realism in the paper's test.
+
+142
+00:07:56.452 --> 00:07:59.662
+So how was its physics?
+Ten. Out of a hundred!
+
+143
+00:07:59.732 --> 00:08:03.102
+And the top model? It only
+reached twenty-nine point five.
+
+144
+00:08:04.161 --> 00:08:08.481
+Then there's WorldRoamBench, which drives
+interactive models around for up to
+
+145
+00:08:08.481 --> 00:08:11.211
+a minute. So, do they follow your actions?
+
+146
+00:08:11.281 --> 00:08:15.041
+That part holds up. About
+eighty-three on short runs,
+
+147
+00:08:15.041 --> 00:08:18.171
+eighty on long ones. And
+what about their memory?
+
+148
+00:08:18.241 --> 00:08:21.531
+That goes from sixty-five, all
+the way down to forty-one.
+
+149
+00:08:22.084 --> 00:08:25.374
+And one more, because this is
+the question that really counts.
+
+150
+00:08:25.604 --> 00:08:28.974
+Can a video model stand
+in for a real robot test?
+
+151
+00:08:29.284 --> 00:08:33.684
+GigaWorld-1 looked at that across more than
+three hundred and twenty-four thousand
+
+152
+00:08:33.684 --> 00:08:38.404
+simulated runs. And what mattered most
+was staying faithful to the actions,
+
+153
+00:08:38.404 --> 00:08:42.894
+over a long horizon. That mattered more
+than looking real in the short term.
+
+154
+00:08:44.389 --> 00:08:47.829
+So the next time somebody shows you
+a world model, enjoy the pictures,
+
+155
+00:08:47.829 --> 00:08:50.879
+and then ask for four
+things. Change the action.
+
+156
+00:08:50.949 --> 00:08:53.119
+Does the future change the way it should?
+
+157
+00:08:53.189 --> 00:08:55.029
+Let it run on its own predictions.
+
+158
+00:08:55.029 --> 00:08:57.279
+How far off is it, by
+the end of your plan?
+
+159
+00:08:57.509 --> 00:09:00.559
+Look away, and come back.
+Is everything still there?
+
+160
+00:09:01.059 --> 00:09:04.579
+And then put it in the loop.
+Does it beat random actions,
+
+161
+00:09:04.579 --> 00:09:07.709
+on your task, with error
+bars that don't overlap?
+
+162
+00:09:07.779 --> 00:09:11.229
+Because if it does... you can
+forgive it a blurry picture.
+
+163
+00:09:12.274 --> 00:09:15.154
+And that's part two. Next time, robots.
+
+164
+00:09:15.154 --> 00:09:15.874
+See you there.

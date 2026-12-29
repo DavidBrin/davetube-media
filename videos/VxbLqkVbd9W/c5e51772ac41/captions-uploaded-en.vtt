@@ -1,0 +1,807 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:02.660
+Okay, this is a toy world model.
+
+2
+00:00:02.660 --> 00:00:05.710
+You press a key, and it
+draws the next frame.
+
+3
+00:00:05.860 --> 00:00:10.180
+Forward. Left. Right. Every
+key does what it should.
+
+4
+00:00:10.180 --> 00:00:11.790
+So far, so good.
+
+5
+00:00:12.290 --> 00:00:14.850
+Now let's keep walking,
+straight at that crate.
+
+6
+00:00:14.850 --> 00:00:18.940
+Closer. Closer. And...
+you're out the other side!
+
+7
+00:00:19.090 --> 00:00:21.810
+It followed every action you gave it.
+
+8
+00:00:21.810 --> 00:00:23.420
+And it got the physics wrong.
+
+9
+00:00:23.964 --> 00:00:30.374
+Fine, you say, that's a toy. But a real
+system has scores shaped just like that.
+
+10
+00:00:30.524 --> 00:00:34.214
+There's an independent benchmark,
+of twelve interactive models.
+
+11
+00:00:34.284 --> 00:00:36.444
+And the one that followed actions best?
+
+12
+00:00:36.444 --> 00:00:39.654
+It got ninety-one for action.
+Twenty-six for physics.
+
+13
+00:00:39.804 --> 00:00:42.774
+And on the mechanics part
+of physics, it got zero.
+
+14
+00:00:43.274 --> 00:00:46.874
+So is it a good world
+model? Well, good for what?
+
+15
+00:00:46.874 --> 00:00:49.364
+You can't say, until
+you know what it's for.
+
+16
+00:00:50.523 --> 00:00:53.813
+So, lecture eleven. The
+frontier simulators.
+
+17
+00:00:55.299 --> 00:00:58.189
+Let's start from the loop
+that every agent lives in.
+
+18
+00:00:58.339 --> 00:01:01.149
+There's a world, and
+the world has a state.
+
+19
+00:01:01.299 --> 00:01:02.819
+That's where everything really is.
+
+20
+00:01:02.819 --> 00:01:05.059
+But the agent never sees all of that.
+
+21
+00:01:05.059 --> 00:01:08.109
+It only gets an observation,
+one partial view.
+
+22
+00:01:08.259 --> 00:01:12.109
+So it picks an action, the state
+changes, and around we go again.
+
+23
+00:01:12.703 --> 00:01:16.713
+So that's three things.
+State, observation, action.
+
+24
+00:01:17.023 --> 00:01:22.063
+And in June of twenty twenty-six, World
+Labs published a taxonomy that sorts
+
+25
+00:01:22.063 --> 00:01:24.783
+world models by which of
+those three they output.
+
+26
+00:01:24.783 --> 00:01:27.593
+If observations come out, it's a renderer.
+
+27
+00:01:27.743 --> 00:01:30.463
+If the state comes out, it's a simulator.
+
+28
+00:01:30.463 --> 00:01:32.793
+And if actions come out, it's a planner.
+
+29
+00:01:33.293 --> 00:01:36.893
+I like this, because it gives you a
+question you can put to any of them.
+
+30
+00:01:36.893 --> 00:01:38.823
+What is it for? And what would show it?
+
+31
+00:01:40.264 --> 00:01:45.074
+So here's our toy room. There's a
+crate, a ball, and a green goal.
+
+32
+00:01:45.144 --> 00:01:47.784
+And we're going to give
+this room three jobs.
+
+33
+00:01:47.784 --> 00:01:53.064
+Job number one, the renderer. It takes
+your action, and it gives you the next
+
+34
+00:01:53.064 --> 00:01:57.304
+frame, meant for human eyes. And notice,
+it never has to say where the crate
+
+35
+00:01:57.304 --> 00:01:57.874
+is.
+
+36
+00:01:58.374 --> 00:02:00.624
+So how would you catch
+it making a mistake?
+
+37
+00:02:00.694 --> 00:02:03.664
+Try this. Look away, and keep turning.
+
+38
+00:02:03.814 --> 00:02:06.064
+Keep going, until you're
+facing the other way.
+
+39
+00:02:06.214 --> 00:02:09.264
+Now turn back. Same steps, in reverse.
+
+40
+00:02:09.414 --> 00:02:11.344
+And... the crate has moved!
+
+41
+00:02:11.877 --> 00:02:15.007
+Now, each of those frames
+looks fine on its own.
+
+42
+00:02:15.077 --> 00:02:19.797
+Only the pair gives it away. So for
+a renderer, you test consistency.
+
+43
+00:02:19.797 --> 00:02:24.767
+Does what you see now agree with what
+you did, and with what you saw before?
+
+44
+00:02:25.901 --> 00:02:30.311
+Job number two. A simulator
+hands you the state itself.
+
+45
+00:02:30.381 --> 00:02:33.981
+Positions, sizes, velocities. You
+can still draw a picture from that,
+
+46
+00:02:33.981 --> 00:02:37.911
+but it can be a plain one, because
+the picture isn't the product.
+
+47
+00:02:38.411 --> 00:02:40.571
+So what is the product? Answers!
+
+48
+00:02:40.571 --> 00:02:44.811
+Push the ball, and it bounces off the
+crate, and you can read off where it stops.
+
+49
+00:02:44.811 --> 00:02:46.251
+Put a camera anywhere you like.
+
+50
+00:02:46.251 --> 00:02:49.701
+Over here, or over there.
+It's still the same scene.
+
+51
+00:02:50.270 --> 00:02:54.830
+And how do you test this one? You check
+whether those numbers match the real
+
+52
+00:02:54.830 --> 00:03:00.280
+thing. In our toy, the real floor has
+more drag, which we put there on purpose,
+
+53
+00:03:00.350 --> 00:03:02.680
+so the real ball stops somewhere else.
+
+54
+00:03:03.180 --> 00:03:07.350
+World Labs calls its own Marble
+a first move in this direction.
+
+55
+00:03:07.580 --> 00:03:12.550
+It exports 3D geometry, with collision
+meshes meant for coarse physics.
+
+56
+00:03:12.700 --> 00:03:15.110
+But notice, there's no motion in there.
+
+57
+00:03:15.180 --> 00:03:18.470
+The motion still comes from
+whatever engine you load them into.
+
+58
+00:03:19.568 --> 00:03:24.538
+And job number three. A planner
+takes what it sees, plus a goal,
+
+59
+00:03:24.608 --> 00:03:26.538
+and it gives you the next action.
+
+60
+00:03:26.768 --> 00:03:29.098
+Inside, there's a lot going on.
+
+61
+00:03:29.328 --> 00:03:32.368
+Our toy planner tries a
+hundred and sixty futures.
+
+62
+00:03:32.368 --> 00:03:36.208
+A hundred and sixty! And after
+all that, what do you get?
+
+63
+00:03:36.208 --> 00:03:37.178
+One move.
+
+64
+00:03:37.678 --> 00:03:40.638
+Meta's V-JEPA 2-AC is a planner.
+
+65
+00:03:40.638 --> 00:03:44.398
+It picks actions that bring its predicted
+features close to those of a goal
+
+66
+00:03:44.398 --> 00:03:47.038
+image. And it never draws a pixel.
+
+67
+00:03:47.038 --> 00:03:50.238
+So how good are its graphics?
+It doesn't have any!
+
+68
+00:03:50.238 --> 00:03:52.568
+A beautiful frame tells you nothing here.
+
+69
+00:03:53.122 --> 00:03:58.492
+So what do you test instead? Move the
+goal, and check that the actions change.
+
+70
+00:03:58.722 --> 00:04:01.282
+And then count how often it arrives.
+
+71
+00:04:01.282 --> 00:04:05.212
+Our toy planner gets there
+nineteen times, out of twenty.
+
+72
+00:04:06.265 --> 00:04:09.625
+Now, here's why the job matters so much.
+
+73
+00:04:09.625 --> 00:04:12.025
+These are two flawed copies of our room.
+
+74
+00:04:12.025 --> 00:04:14.345
+This one gets the walls
+and the floor wrong.
+
+75
+00:04:14.345 --> 00:04:16.515
+And this one gets a single thing wrong.
+
+76
+00:04:16.665 --> 00:04:18.755
+The crate is one step to the side.
+
+77
+00:04:19.255 --> 00:04:24.545
+So which copy is better? Well, score the
+picture, and copy A looks far worse.
+
+78
+00:04:24.775 --> 00:04:28.855
+Okay. But now score the
+state, and copy A is perfect!
+
+79
+00:04:28.855 --> 00:04:31.585
+It's copy B that's off, by a full unit.
+
+80
+00:04:32.166 --> 00:04:37.446
+So let's settle it. Plan a route in
+each copy, and then walk it in the real
+
+81
+00:04:37.446 --> 00:04:40.006
+room. Copy A gets there just fine.
+
+82
+00:04:40.006 --> 00:04:42.736
+And copy B... walks right into the crate.
+
+83
+00:04:43.236 --> 00:04:45.556
+Same two models, opposite ranking.
+
+84
+00:04:45.556 --> 00:04:49.236
+So if you wanted a planner, the picture
+score would have picked the wrong one.
+
+85
+00:04:49.236 --> 00:04:53.406
+Remember that, the next time
+somebody shows you a beautiful demo.
+
+86
+00:04:54.864 --> 00:04:57.664
+Alright, so where do
+the real systems land?
+
+87
+00:04:57.664 --> 00:05:02.474
+As of November twenty twenty-six, this
+course tracks twenty-four of them.
+
+88
+00:05:02.624 --> 00:05:05.264
+So let's sort them by what they output.
+
+89
+00:05:05.264 --> 00:05:09.744
+Nineteen are renderers.
+Nineteen, out of twenty-four!
+
+90
+00:05:09.744 --> 00:05:12.144
+Two output state. Two are planners.
+
+91
+00:05:12.144 --> 00:05:15.194
+And one is an encoder, that
+fits none of the three.
+
+92
+00:05:15.694 --> 00:05:17.374
+Now, I should be honest with you.
+
+93
+00:05:17.374 --> 00:05:19.864
+Most of those placements
+are our own reading.
+
+94
+00:05:20.094 --> 00:05:23.704
+The World Labs post places
+only three systems by name.
+
+95
+00:05:24.233 --> 00:05:26.793
+And don't go by the product name, either.
+
+96
+00:05:26.793 --> 00:05:30.163
+Cosmos Simulation sounds like
+a simulator, doesn't it?
+
+97
+00:05:30.313 --> 00:05:34.713
+But what comes out is video frames,
+so it sits with the renderers.
+
+98
+00:05:34.713 --> 00:05:39.593
+And the lines blur, too. Genie 4
+draws its world, and a second model,
+
+99
+00:05:39.593 --> 00:05:41.923
+Gemini, does the planning in the loop.
+
+100
+00:05:42.969 --> 00:05:47.939
+So if most of these systems draw frames,
+then who keeps track of the crate?
+
+101
+00:05:48.089 --> 00:05:49.859
+That's what you should always ask.
+
+102
+00:05:50.009 --> 00:05:53.619
+Who owns the state? Maybe
+it's the model itself.
+
+103
+00:05:53.929 --> 00:05:56.569
+Maybe it's an engine, outside the model.
+
+104
+00:05:56.569 --> 00:05:58.579
+Or maybe it's nobody.
+
+105
+00:05:59.079 --> 00:06:01.569
+And one good answer is
+to give that job away.
+
+106
+00:06:01.639 --> 00:06:06.519
+In Matrix-Game 4.0, an ordinary
+game engine owns the gameplay,
+
+107
+00:06:06.519 --> 00:06:11.239
+and the physics. It draws plain, low-poly
+frames, and the network paints the
+
+108
+00:06:11.239 --> 00:06:12.529
+detail on top.
+
+109
+00:06:13.136 --> 00:06:16.256
+So in our toy version,
+let's try that crate again.
+
+110
+00:06:16.256 --> 00:06:18.906
+Walk right into it, and... you stop.
+
+111
+00:06:19.216 --> 00:06:23.376
+Because the engine says so! And the
+network has only one thing left to worry
+
+112
+00:06:23.376 --> 00:06:26.106
+about. It has to keep
+the appearance steady.
+
+113
+00:06:26.176 --> 00:06:30.336
+How fast is it? The authors measure
+about forty-one frames per second,
+
+114
+00:06:30.336 --> 00:06:32.586
+on one consumer graphics card.
+
+115
+00:06:34.110 --> 00:06:36.830
+Okay, so that was the first
+half of our question.
+
+116
+00:06:36.830 --> 00:06:40.120
+What is it for? Now for the second half.
+
+117
+00:06:40.190 --> 00:06:43.790
+What would show it? Let's take
+the same twenty-four systems,
+
+118
+00:06:43.790 --> 00:06:47.800
+and sort them again, by the strongest
+evidence behind their claims.
+
+119
+00:06:48.300 --> 00:06:50.380
+For fourteen of them, it's a vendor claim.
+
+120
+00:06:50.380 --> 00:06:54.070
+That's a post, or a read-me,
+with no published protocol.
+
+121
+00:06:54.460 --> 00:06:58.380
+Six have results measured by their own
+authors, with a setup you can read.
+
+122
+00:06:58.380 --> 00:07:01.270
+Four appear in an independent benchmark.
+
+123
+00:07:01.420 --> 00:07:05.020
+So, how many headline results has
+somebody else managed to replicate,
+
+124
+00:07:05.020 --> 00:07:08.230
+independently? We found none. Zero.
+
+125
+00:07:09.446 --> 00:07:12.246
+That benchmark is called WorldRoamBench.
+
+126
+00:07:12.246 --> 00:07:16.416
+Twelve models, steered from the
+keyboard, for ten to sixty seconds.
+
+127
+00:07:16.486 --> 00:07:21.366
+And here's the part I like. Action following
+and physics are scored separately.
+
+128
+00:07:21.366 --> 00:07:24.486
+So we can put one along the
+bottom, and one up the side.
+
+129
+00:07:24.486 --> 00:07:26.416
+And these are the four
+that are on our map.
+
+130
+00:07:26.916 --> 00:07:29.396
+Way down here is Matrix-Game 3.
+
+131
+00:07:29.396 --> 00:07:30.676
+That's the one we started with.
+
+132
+00:07:30.676 --> 00:07:33.316
+Ninety-one on action,
+twenty-six on physics.
+
+133
+00:07:33.316 --> 00:07:37.156
+And up here is Genie 3. It
+follows actions less closely,
+
+134
+00:07:37.156 --> 00:07:41.806
+at seventy-six. But it gets sixty-seven
+on physics, and it leads overall.
+
+135
+00:07:42.287 --> 00:07:47.487
+So who wins? The authors say that none
+of the twelve reliably satisfies all
+
+136
+00:07:47.487 --> 00:07:52.457
+dimensions. And if you only had one
+quality score, you'd never have seen that.
+
+137
+00:07:53.528 --> 00:07:55.608
+Now, you don't have to
+wait for a benchmark.
+
+138
+00:07:55.608 --> 00:07:58.968
+You can run tests like this
+yourself, on anything you can steer.
+
+139
+00:07:58.968 --> 00:08:01.458
+So let me give you three. Number one:
+
+140
+00:08:01.528 --> 00:08:02.978
+do your actions matter?
+
+141
+00:08:03.478 --> 00:08:08.278
+From one starting frame, run a
+few different action sequences.
+
+142
+00:08:08.278 --> 00:08:10.918
+Then rerun each one, several times.
+
+143
+00:08:10.918 --> 00:08:13.238
+Why? Because most of
+these models are random.
+
+144
+00:08:13.238 --> 00:08:18.208
+Same actions, different dice. And now
+divide the distance between sequences,
+
+145
+00:08:18.278 --> 00:08:20.528
+by the distance between reruns.
+
+146
+00:08:21.077 --> 00:08:25.967
+So what comes out? Our toy that
+listens scores four point four.
+
+147
+00:08:26.197 --> 00:08:29.317
+And a model that ignores you? About one.
+
+148
+00:08:29.317 --> 00:08:33.167
+Because changing the action does no
+more than rolling the dice again.
+
+149
+00:08:34.250 --> 00:08:37.380
+Number two: go out, and come back.
+
+150
+00:08:37.450 --> 00:08:41.860
+Turn some number of steps, and
+then make the exact reverse turns.
+
+151
+00:08:42.090 --> 00:08:44.180
+You should be right
+back where you started.
+
+152
+00:08:44.250 --> 00:08:46.500
+So compare the first frame with the last.
+
+153
+00:08:47.000 --> 00:08:50.600
+And in the toy renderer, the error
+grows, the longer you're away,
+
+154
+00:08:50.600 --> 00:08:54.130
+and then it levels off. What
+if an engine holds the state?
+
+155
+00:08:54.200 --> 00:08:56.280
+Then the toy's error stays at zero.
+
+156
+00:08:56.280 --> 00:09:00.930
+Flat! But a real one can still drift
+in appearance, so go and check.
+
+157
+00:09:02.012 --> 00:09:05.532
+And number three: change
+the world, halfway through.
+
+158
+00:09:05.532 --> 00:09:09.052
+We move the goal. But the agent
+still thinks it's over here.
+
+159
+00:09:09.052 --> 00:09:11.452
+So count the steps, until it catches up.
+
+160
+00:09:11.452 --> 00:09:13.212
+It's looking. It's turning. And...
+
+161
+00:09:13.212 --> 00:09:15.302
+there! It took seven steps.
+
+162
+00:09:15.802 --> 00:09:20.362
+And watch out for snap-back. That's when
+the model quietly puts things back,
+
+163
+00:09:20.362 --> 00:09:25.412
+where it remembers them. You changed the
+world, and the model changed it back.
+
+164
+00:09:26.930 --> 00:09:29.900
+So the next demo lands,
+and it looks great.
+
+165
+00:09:29.970 --> 00:09:32.050
+What do you ask? What does it output?
+
+166
+00:09:32.050 --> 00:09:34.460
+Frames, state, or actions?
+Who owns the state?
+
+167
+00:09:34.610 --> 00:09:36.860
+The model, an engine, or nobody?
+
+168
+00:09:36.930 --> 00:09:40.530
+And who measured that number?
+The vendor, the authors,
+
+169
+00:09:40.530 --> 00:09:41.660
+or somebody else?
+
+170
+00:09:42.160 --> 00:09:45.440
+And then, choose the test that
+fits the job you need done.
+
+171
+00:09:45.440 --> 00:09:48.160
+For a renderer, look away, and look back.
+
+172
+00:09:48.160 --> 00:09:51.690
+For a simulator, check its
+numbers against the real thing.
+
+173
+00:09:51.760 --> 00:09:54.570
+And for a planner, move
+the goal, and count.
+
+174
+00:09:55.707 --> 00:09:57.867
+Next time, we ask the obvious question.
+
+175
+00:09:57.867 --> 00:10:00.987
+Is it a useful world model? See you there.
